@@ -1260,6 +1260,8 @@ function bizRow(b, opts = {}){
     if(b.deadBy) meta.push(`<span class="tag red">Dead by ${esc(b.deadBy)}</span>`);
     sub = [sub, `back with you ${ago(b.graveyardAt)}`].filter(Boolean).join(' · ');
   }
+  const why = { wrong_number:'Wrong number', not_interested:'Not interested', closed:'Closed / not a fit' }[b.deadReason];
+  if(why && (b.stage === 'dead' || b.stage === 'graveyard')) meta.push(`<span class="tag red">${why}</span>`);
   if(b.niche && !(board && board.niche && view === 'state')) meta.unshift(`<span class="tag plain">${esc(nicheName(b.niche))}</span>`);
   if((b.rounds || 1) > 1) meta.push(`<span class="tag">Round ${b.rounds}</span>`);
   if(opts.anyState && b.stage !== 'graveyard') meta.unshift(`<span class="tag">${esc(stateName(b.state))}</span>`);

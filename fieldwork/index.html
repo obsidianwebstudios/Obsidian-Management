@@ -695,6 +695,34 @@ select.sel:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(
 .hrs-day-h{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
 @media (max-width:640px){ .hrs-row{grid-template-columns:1fr 1fr 1fr} .hrs-who{grid-column:1/-1} .hrs-day{grid-template-columns:1.3fr 1fr 1fr 1fr} .hrs-day span:last-child{display:none} }
 
+
+/* ───── outcomes (admin) ───── */
+.seg{display:inline-flex;gap:2px;padding:3px;background:var(--sheet-2);border:1px solid var(--line);border-radius:10px;flex-wrap:wrap}
+.seg button{padding:7px 12px;border-radius:7px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.seg button.on{background:var(--sheet);color:var(--ink);box-shadow:var(--shadow)}
+.oc-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 18px}
+.oc-filters .sel{width:auto;margin:0;padding:8px 11px;font-size:13.5px;max-width:230px}
+.oc-body{display:flex;align-items:center;gap:36px;flex-wrap:wrap;padding:6px 0 18px}
+.oc-donut{width:190px;height:190px;flex:none}
+.oc-donut .oc-n{font-size:26px;font-weight:700;fill:var(--ink);font-family:inherit}
+.oc-donut .oc-l{font-size:11px;fill:var(--ink-3);letter-spacing:.06em;text-transform:uppercase;font-family:inherit}
+.oc-legend{flex:1 1 260px;display:grid;gap:12px}
+.oc-row{display:flex;align-items:center;gap:12px;font-size:14.5px}
+.oc-dot{width:11px;height:11px;border-radius:50%;flex:none}
+.oc-name{flex:1}
+.oc-val{color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.oc-val b{color:var(--ink);font-weight:700}
+.oc-total{display:flex;justify-content:space-between;align-items:baseline;padding-top:14px;border-top:1px solid var(--line);font-size:14px;font-weight:600}
+.oc-total b{font-size:18px;font-variant-numeric:tabular-nums}
+.why-dead{margin:14px 0 -6px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.why-row .btn.dead{margin-left:0}
+@media (max-width:600px){
+  .oc-body{justify-content:center;gap:20px}
+  .oc-filters .sel{flex:1 1 140px;max-width:none}
+  .why-row{flex-wrap:wrap}
+  .lead-actions.why-row .btn{flex:1 1 calc(50% - 4px);white-space:normal;min-height:46px}
+}
+
 /* ═══════════ polish pass: clearer, calmer, easier on phones ═══════════ */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .btn.ico{display:inline-flex;align-items:center;justify-content:center;gap:7px}
@@ -947,6 +975,8 @@ let pickState = '';        // the state the next request comes from
 let requesting = false;
 let reqMsg = null;         // {kind:'ok'|'err', text}
 const pileOpen = new Set();   // batch cards showing the "send to pile" note box
+const deadOpen = new Set();   // batch cards asking why it's dead
+const DEAD_REASONS = [['wrong_number', 'Wrong number'], ['not_interested', 'Not interested'], ['closed', 'Closed / not a fit']];
 let extra = [];            // batch / quota / access listeners
 let stateUnsubs = {};
 let sweeping = false;
@@ -1405,6 +1435,159 @@ function wireHours(root){
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
+}
+
+
+/* ── owner: the Outcomes tab ──
+   One donut, switchable between Fieldwork and Second Leg, filtered by
+   time, person and state. Fieldwork counts each "no answer" press, each
+   business sent to the pile and each business marked dead (by reason);
+   Second Leg counts where each lead it holds has ended up. */
+let ocSide = 'fw', ocRange = 'month', ocEmp = '', ocState = '';
+let ocData = null, ocLoading = false;
+const ocId = s => (s || '').trim().toUpperCase();
+
+const OC_FW = [
+  ['sent',           'Sent to pile',       '#1F9D6B'],
+  ['noanswer',       'No answer',          '#B9BBC2'],
+  ['not_interested', 'Not interested',     '#E5484D'],
+  ['wrong_number',   'Wrong number',       '#F5A524'],
+  ['closed',         'Closed / not a fit', '#6E56CF'],
+  ['dead_other',     'Dead (no reason)',   '#6B6E76']
+];
+const OC_SL = [
+  ['interested', 'Interested',        '#1F9D6B'],
+  ['sold',       'Sold',              '#0B5E3E'],
+  ['call_back',  'Call back',         '#3B9BE8'],
+  ['declined',   'Not interested',    '#E5484D'],
+  ['claimed',    'Still being called','#B9BBC2']
+];
+
+async function loadOutcomes(){
+  if(ocLoading) return;
+  ocLoading = true; renderPanel();
+  try{
+    const bizCol = FB.collection(db, 'biz');
+    const [deadSnap, triedSnap, stSnap] = await Promise.all([
+      FB.getDocs(FB.query(bizCol, FB.where('stage', 'in', ['dead', 'graveyard']))),
+      FB.getDocs(FB.query(bizCol, FB.where('tries', '>', 0))),
+      FB.getDocs(FB.collection(db, 'states'))
+    ]);
+    const states = {};
+    stSnap.docs.forEach(d => { const v = d.data(); if(v && !v.deleting) states[d.id] = v.name || d.id; });
+    // one event per outcome: { side, k, at, emp, state }
+    const ev = [];
+    deadSnap.docs.forEach(d => {
+      const b = d.data();
+      const k = ['wrong_number', 'not_interested', 'closed'].includes(b.deadReason) ? b.deadReason : 'dead_other';
+      ev.push({ side:'fw', k, at:ms(b.deadAt), emp:ocId(b.stage === 'graveyard' ? b.deadBy : b.assignedTo), state:b.state || '' });
+    });
+    triedSnap.docs.forEach(d => {
+      const b = d.data();
+      (b.history || []).filter(h => h && h.act === 'no answer')
+        .forEach(h => ev.push({ side:'fw', k:'noanswer', at:h.at || 0, emp:ocId(h.by), state:b.state || '' }));
+    });
+    ocData = { states, ev };
+  }catch(e){
+    console.error('outcomes', e);
+    toast('Couldn’t load the outcomes.');
+    ocData = { states:{}, ev:[] };
+  }
+  ocLoading = false;
+  if(tab === 'outcomes') renderPanel();
+}
+
+// Leads are already live on the admin's screen, so those come straight from memory.
+function ocEvents(){
+  const ev = ocData.ev.slice();
+  leads.forEach(l => {
+    const by = ocId(l.addedByName);
+    if(by.startsWith('FW')) ev.push({ side:'fw', k:'sent', at:ms(l.addedAt) || ms(l.createdAt), emp:by, state:l.state || '' });
+    const cl = ocId(l.claimedByName);
+    if(cl && OC_SL.some(o => o[0] === l.status))
+      ev.push({ side:'sl', k:l.status, at:ms(l.updatedAt) || ms(l.claimedAt), emp:cl, state:l.state || '' });
+  });
+  return ev;
+}
+
+function ocFrom(){
+  const now = Date.now(), d = new Date(now + IST);
+  const midnight = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - IST;
+  if(ocRange === 'today') return midnight;
+  if(ocRange === 'week')  return midnight - 6 * 86400000;
+  if(ocRange === 'month') return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - IST;
+  return 0;
+}
+
+function donut(parts, total){
+  const R = 70, C = 2 * Math.PI * R;
+  let off = 0;
+  const arcs = total ? parts.filter(p => p.n).map(p => {
+    const len = p.n / total * C;
+    const s = `<circle r="${R}" cx="90" cy="90" fill="none" stroke="${p.color}" stroke-width="34"
+      stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 90 90)"></circle>`;
+    off += len; return s;
+  }).join('') : `<circle r="${R}" cx="90" cy="90" fill="none" stroke="var(--line)" stroke-width="34"></circle>`;
+  return `<svg class="oc-donut" viewBox="0 0 180 180" role="img" aria-label="Outcome breakdown">${arcs}
+    <text x="90" y="86" text-anchor="middle" class="oc-n">${total.toLocaleString()}</text>
+    <text x="90" y="106" text-anchor="middle" class="oc-l">${ocSide === 'fw' ? 'outcomes' : 'leads'}</text></svg>`;
+}
+
+function outcomesPanel(){
+  const side = ocSide === 'fw' ? OC_FW : OC_SL;
+  const head = (people, stateOpts) => `<div class="card">
+    <div class="hrs-head">
+      <div><h2>Call outcomes</h2><p class="note" style="border:none;padding:0;margin:4px 0 0">${ocSide === 'fw'
+        ? 'Every no-answer press, every business sent to the pile, and every business marked dead.'
+        : 'Where the leads each caller holds have ended up.'}</p></div>
+      <div class="seg" role="group" aria-label="Which side">
+        <button class="${ocSide === 'fw' ? 'on' : ''}" data-oc-side="fw">Fieldwork</button>
+        <button class="${ocSide === 'sl' ? 'on' : ''}" data-oc-side="sl">Second Leg</button>
+      </div>
+    </div>
+    <div class="oc-filters">
+      <div class="seg" role="group" aria-label="Time period">
+        ${[['today','Today'],['week','7 days'],['month','This month'],['all','All time']].map(([k, t]) =>
+          `<button class="${ocRange === k ? 'on' : ''}" data-oc-range="${k}">${t}</button>`).join('')}
+      </div>
+      <select class="sel" id="ocEmp" aria-label="Employee"><option value="">Everyone</option>${people}</select>
+      <select class="sel" id="ocState" aria-label="State"><option value="">All states</option>${stateOpts}</select>
+    </div>`;
+  if(ocLoading || !ocData) return head('', '') + `${skeleton(1)}</div>`;
+
+  const all = ocEvents().filter(e => e.side === ocSide);
+  const ids = [...new Set(all.map(e => e.emp).filter(Boolean))].sort();
+  if(ocEmp && !ids.includes(ocEmp)) ids.push(ocEmp);
+  const people = ids.map(id => `<option value="${esc(id)}" ${id === ocEmp ? 'selected' : ''}>${esc(id)}${nameOf(id) ? ' · ' + esc(nameOf(id)) : ''}</option>`).join('');
+  const stateOpts = Object.entries(ocData.states).sort((a, b) => a[1].localeCompare(b[1]))
+    .map(([id, n]) => `<option value="${esc(id)}" ${id === ocState ? 'selected' : ''}>${esc(n)}</option>`).join('');
+
+  const from = ocFrom();
+  const ev = all.filter(e => e.at >= from && (!ocEmp || e.emp === ocEmp) && (!ocState || e.state === ocState));
+  const parts = side.map(([k, label, color]) => ({ k, label, color, n: ev.filter(e => e.k === k).length }))
+    .filter(p => p.n || p.k !== 'dead_other');
+  const total = parts.reduce((s, p) => s + p.n, 0);
+  const pct = n => total ? (n / total * 100).toFixed(1) + '%' : '0%';
+
+  return head(people, stateOpts) + `<div class="oc-body">
+      ${donut(parts, total)}
+      <div class="oc-legend">
+        ${parts.map(p => `<div class="oc-row"><span class="oc-dot" style="background:${p.color}"></span><span class="oc-name">${p.label}</span>
+          <span class="oc-val"><b>${pct(p.n)}</b> (${p.n.toLocaleString()})</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="oc-total"><span>${ocSide === 'fw' ? 'Total outcomes' : 'Total leads'}</span><b>${total.toLocaleString()}</b></div>
+    ${ocState && ocSide === 'fw' ? '<p class="form-hint" style="text-align:left">Businesses fieldworkers added themselves have no state, so they only count under All states.</p>' : ''}
+    ${!total ? '<p class="form-hint" style="text-align:left">Nothing recorded for this selection yet.</p>' : ''}
+  </div>`;
+}
+
+function wireOutcomes(root){
+  root.querySelectorAll('[data-oc-side]').forEach(b => b.onclick = () => { ocSide = b.dataset.ocSide; ocEmp = ''; renderPanel(); });
+  root.querySelectorAll('[data-oc-range]').forEach(b => b.onclick = () => { ocRange = b.dataset.ocRange; renderPanel(); });
+  const e = $('ocEmp'), s = $('ocState');
+  if(e) e.onchange = () => { ocEmp = e.value; renderPanel(); };
+  if(s) s.onchange = () => { ocState = s.value; renderPanel(); };
 }
 
 function enter(){
@@ -1947,17 +2130,18 @@ async function markRetry(id){
     toast('Kept in your batch. Try again later.');
   }catch(e){ console.error(e); toast('Couldn’t save that — try again.'); renderPanel(); }
 }
-async function markDead(id){
+async function markDead(id, reason){
   const b = batch.find(x => x.id === id);
   if(!b) return;
   try{
-    await FB.updateDoc(FB.doc(db, 'biz', id), { stage:'dead', deadAt:FB.serverTimestamp(), history:hist('dead') });
+    await FB.updateDoc(FB.doc(db, 'biz', id), { stage:'dead', deadAt:FB.serverTimestamp(), deadReason:reason || null, history:hist('dead') });
+    deadOpen.delete(id);
     toast(`Marked dead. It stays under Dead for ${DEAD_DAYS} days.`);
   }catch(e){ console.error(e); toast('Couldn’t save that — try again.'); renderPanel(); }
 }
 async function undoDead(id){
   try{
-    await FB.updateDoc(FB.doc(db, 'biz', id), { stage:'batch', deadAt:null, history:hist('undo dead') });
+    await FB.updateDoc(FB.doc(db, 'biz', id), { stage:'batch', deadAt:null, deadReason:null, history:hist('undo dead') });
     toast('Back in your batch.');
   }catch(e){ console.error(e); toast('Couldn’t undo that — try again.'); renderPanel(); }
 }
@@ -1972,7 +2156,8 @@ function batchCard(b){
   const foot = [esc((st ? st.name : prettyId(b.state)) + (b.niche ? ' \u00b7 ' + nicheName(b.niche) : ''))];
   if(dead){
     const left = Math.max(0, Math.ceil((ms(b.deadAt) + DEAD_DAYS * 86400000 - Date.now()) / 86400000));
-    foot.push(`Marked dead ${ago(b.deadAt)} · leaves your list in ${left} day${left === 1 ? '' : 's'}`);
+    const why = (DEAD_REASONS.find(r => r[0] === b.deadReason) || [])[1];
+    foot.push(`Marked dead ${ago(b.deadAt)}${why ? ' (' + why.toLowerCase() + ')' : ''} · leaves your list in ${left} day${left === 1 ? '' : 's'}`);
   }else{
     foot.push(`Given to you ${ago(b.assignedAt)}`);
     if(tries && b.lastTryAt) foot.push(`Last tried ${ago(b.lastTryAt)}`);
@@ -1982,6 +2167,11 @@ function batchCard(b){
   let actions;
   if(dead){
     actions = `<div class="lead-actions"><button class="btn quiet sm" data-act="b-undo" data-id="${b.id}">Undo</button></div>`;
+  }else if(deadOpen.has(b.id)){
+    actions = `<p class="why-dead">Why is it dead?</p><div class="lead-actions why-row">
+      ${DEAD_REASONS.map(([k, label]) => `<button class="btn quiet sm" data-act="b-dead-go" data-id="${b.id}" data-k="${k}">${label}</button>`).join('')}
+      <button class="btn dead sm" data-act="b-dead-no" data-id="${b.id}">Cancel</button>
+    </div>`;
   }else if(pileOpen.has(b.id)){
     actions = `<div class="say">
       <textarea id="pn-${b.id}" rows="2" placeholder="Note for the caller, e.g. ask for Mr. Verma after 6 pm (optional)"></textarea>
@@ -2214,7 +2404,7 @@ function drawHeadline(){
 
 function drawTabs(){
   const defs = me.role === 'admin'
-    ? [['board','Everything',leads.length],['people','People',null],['stale','Needs a look',stale().length],['access','States',null],['hours','Hours',null]]
+    ? [['board','Everything',leads.length],['people','People',null],['stale','Needs a look',stale().length],['outcomes','Outcomes',null],['access','States',null],['hours','Hours',null]]
     : me.role === 'closer'
       ? [['pool','The pile',pool().length],['mine','Claimed by me',mineC().length]]
       : (() => {
@@ -2333,6 +2523,7 @@ function renderPanel(){
   if(tab === 'people'){ p.innerHTML = peoplePanel(); return; }
   if(tab === 'access'){ p.innerHTML = accessPanel(); wireAccess(p); return; }
   if(tab === 'hours'){ if(!hrsData || hrsData.month !== hrsMonth){ if(!hrsLoading) loadHours(); } p.innerHTML = hoursPanel(); wireHours(p); return; }
+  if(tab === 'outcomes'){ if(!ocData && !ocLoading) loadOutcomes(); p.innerHTML = outcomesPanel(); wireOutcomes(p); return; }
 
 
   let list, empty;
@@ -2379,6 +2570,7 @@ function drawPanel(){
   if(a && a.tagName === 'TEXTAREA' && (a.id.startsWith('say-') || a.id.startsWith('pn-'))) return;
   if(a && a.id === 'accNew') return;
   if(a && a.id === 'hrsMonth') return;
+  if(a && (a.id === 'ocEmp' || a.id === 'ocState')) return;
   if(tab === 'add' && a && a.tagName === 'INPUT' && ['fVenue','fPhone','fAddr'].includes(a.id)) return;
   renderPanel();
 }
@@ -2600,7 +2792,9 @@ function wireCards(root){
       else if(act === 'b-pile-no'){ pileOpen.delete(id); renderPanel(); }
       else if(act === 'b-pile-go'){ b.disabled = true; const ta = $('pn-' + id); await sendToPile(id, ta ? ta.value : ''); }
       else if(act === 'b-retry'){ b.disabled = true; await markRetry(id); }
-      else if(act === 'b-dead'){ b.disabled = true; await markDead(id); }
+      else if(act === 'b-dead'){ deadOpen.add(id); pileOpen.delete(id); renderPanel(); }
+      else if(act === 'b-dead-no'){ deadOpen.delete(id); renderPanel(); }
+      else if(act === 'b-dead-go'){ b.disabled = true; await markDead(id, b.dataset.k); }
       else if(act === 'b-undo'){ b.disabled = true; await undoDead(id); }
       else if(act === 'post'){
         const ta = $('say-' + id);
