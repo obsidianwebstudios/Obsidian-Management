@@ -429,6 +429,13 @@ body.a-role .tab.on b{background:var(--admin)}
 }
 .lead-tel::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--closer);flex:none}
 .lead-tel:hover{border-color:var(--closer);background:var(--closer-wash)}
+.lead-call{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lead-wa{
+  display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;
+  color:var(--ink-2);text-decoration:none;padding:9px 12px;border-radius:9px;
+  border:1px solid var(--line);background:transparent;transition:border-color .14s,color .14s;
+}
+.lead-wa:hover{border-color:#25D366;color:var(--ink)}
 
 .lead-foot{
   display:flex;flex-wrap:wrap;gap:3px 12px;
@@ -916,7 +923,22 @@ const nicheName = k => NICHE_NAME[k] || k || 'No niche';
 const $ = id => document.getElementById(id);
 const esc = s => (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const digits = s => (s||'').replace(/\D/g,'');
-const wa = p => digits(p) ? 'https://wa.me/' + digits(p) : '#';
+// Phone numbers → full international form (India +91 if no code given).
+const intl = p => {
+  const d = digits(p), raw = (p||'').trim();
+  if(!d) return '';
+  if(raw.startsWith('+')) return d;
+  if(d.length === 10) return '91' + d;
+  if(d.length === 11 && d[0] === '0') return '91' + d.slice(1);
+  if(d.length === 12 && d.startsWith('91')) return d;
+  return d;
+};
+const tel = p => intl(p) ? 'tel:+' + intl(p) : '#';          // SIM call
+const wa  = p => intl(p) ? 'https://wa.me/' + intl(p) : '#'; // WhatsApp
+const callBtns = p => `<div class="lead-call">
+    <a class="lead-tel" href="${tel(p)}">${esc(p)}</a>
+    <a class="lead-wa" href="${wa(p)}" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp">WhatsApp</a>
+  </div>`;
 // Names are typed, so match them loosely — "sara" and "Sara " are one person.
 const norm = s => (s||'').trim().toLowerCase();
 
@@ -1900,7 +1922,7 @@ function batchCard(b){
       </div>
       ${pin}
     </div>
-    <a class="lead-tel" href="${wa(b.phone)}" target="_blank" rel="noopener">${esc(b.phone)}</a>
+    ${callBtns(b.phone)}
     ${actions}
     <div class="lead-foot">${foot.map(f => `<span>${f}</span>`).join('')}</div>
   </article>`;
@@ -2405,7 +2427,7 @@ function card(l){
       </div>
       <span class="pin ${l.status}">${esc(STATUS[l.status] || l.status)}</span>
     </div>
-    <a class="lead-tel" href="${wa(l.phone)}" target="_blank" rel="noopener">${esc(l.phone)}</a>
+    ${callBtns(l.phone)}
     ${outcomes}
     ${(actions || threadBtn || logBtn || unstick || delBtn) ? `<div class="lead-actions">${actions}${threadBtn}${logBtn}${unstick}${delBtn}</div>` : ''}
     ${open ? thread(l, canTalk) : ''}
