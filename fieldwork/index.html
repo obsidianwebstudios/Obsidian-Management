@@ -694,6 +694,79 @@ select.sel:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(
 .hrs-day:last-child{border-bottom:none}
 .hrs-day-h{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
 @media (max-width:640px){ .hrs-row{grid-template-columns:1fr 1fr 1fr} .hrs-who{grid-column:1/-1} .hrs-day{grid-template-columns:1.3fr 1fr 1fr 1fr} .hrs-day span:last-child{display:none} }
+
+/* ═══════════ polish pass: clearer, calmer, easier on phones ═══════════ */
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn.ico{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn.ico svg{width:15px;height:15px;flex:none}
+.btn.dead{background:transparent;border-color:var(--line-2);color:var(--ink-2);margin-left:auto}
+.btn.dead:hover{color:var(--red);border-color:var(--red);background:var(--red-wash)}
+
+.lead{padding:18px 20px 14px}
+.lead-name{font-size:17px}
+.lead-call{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.lead-tel::before{display:none}
+.lead-tel{gap:10px;padding:10px 16px}
+.lead-tel svg{width:16px;height:16px;flex:none;color:var(--closer)}
+body.f-role .lead-tel svg{color:var(--finder)}
+.lead-wa{gap:7px}
+.lead-wa svg{width:16px;height:16px;flex:none;color:#1FA855}
+.lead-foot{margin-top:14px;padding-top:11px}
+a.next-tel{color:var(--ink);text-decoration:none}
+a.next-tel svg{width:15px;height:15px;color:var(--closer)}
+a.next-tel:hover{border-color:var(--closer)}
+
+.hrs-who b{display:inline!important;font-size:13.5px!important;font-weight:700!important}
+.card.add .add-toggle{display:none}
+.say{flex-wrap:wrap}
+.lead .say textarea{flex:1 1 100%;min-height:64px}
+.lead .say .btn{flex:1 1 0;min-height:42px}
+
+.empty{padding:44px 24px}
+.empty .ring{border-style:solid;border-width:2px;border-color:var(--line)}
+
+@media (max-width:900px){
+  /* the work comes first: batch request / next up, then the list, then extras */
+  .split{flex-direction:column;align-items:stretch;gap:16px}
+  .split-form{display:contents}
+  #reqSlot,.split-form > .card.next{order:1}
+  #reqSlot .card.req{margin:0}
+  .split-list{order:2;flex:none}
+  .split-form > .card{order:3}
+  .split-form > .card.add.collapsed{padding:0;overflow:hidden}
+  .card.add .add-toggle{
+    display:flex;align-items:center;gap:10px;width:100%;padding:16px 18px;
+    font-size:14.5px;font-weight:600;color:var(--ink);text-align:left;
+  }
+  .card.add .add-toggle svg{width:18px;height:18px;flex:none}
+  .card.add:not(.collapsed) .add-toggle{padding:0 0 12px;margin-bottom:4px}
+  .card.add.collapsed > :not(.add-toggle){display:none!important}
+  .card.add:not(.collapsed) .add-toggle span{display:none}
+  .card.add:not(.collapsed) .add-toggle::after{content:"Close";margin-left:auto;font-size:13px;color:var(--ink-3);font-weight:500}
+}
+@media (max-width:600px){
+  .tabs{display:flex;flex-wrap:wrap;width:100%;overflow:visible}
+  .tab{flex:1 1 auto;text-align:center;padding:9px 10px}
+  .list-head{padding:12px}
+  .lead{padding:15px 14px 12px}
+  .lead-head{margin-bottom:12px;gap:10px}
+  .lead-name{font-size:16px}
+  .lead-call .lead-tel{flex:1;justify-content:center;padding:13px 14px;font-size:15.5px}
+  .lead-wa{padding:0 15px;justify-content:center}
+  .lead-wa span{display:none}
+  .lead-wa svg{width:22px;height:22px}
+  .lead-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .lead-actions .btn{flex:1 1 0;min-width:0;min-height:46px;margin:0;padding:8px 6px;font-size:13.5px;white-space:nowrap}
+  .lead-actions .btn.ico{flex-direction:column;gap:3px;font-size:12.5px}
+  .lead-actions .btn.ico svg{width:17px;height:17px}
+  .lead-actions .del-ask{flex:1 1 100%;margin:0}
+  .hrs-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}
+  .hrs-row span b{font-size:15px}
+  .outcomes{grid-template-columns:1fr 1fr}
+  .oc{min-height:46px}
+  .lead-foot{font-size:11.5px}
+  .page-head{margin-bottom:14px}
+}
 </style>
 </head>
 <body>
@@ -935,10 +1008,20 @@ const intl = p => {
 };
 const tel = p => intl(p) ? 'tel:+' + intl(p) : '#';          // SIM call
 const wa  = p => intl(p) ? 'https://wa.me/' + intl(p) : '#'; // WhatsApp
+const ICON = {
+  call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4a.4.4 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+  retry: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+};
 const callBtns = p => `<div class="lead-call">
-    <a class="lead-tel" href="${tel(p)}">${esc(p)}</a>
-    <a class="lead-wa" href="${wa(p)}" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp">WhatsApp</a>
+    <a class="lead-tel" href="${tel(p)}" aria-label="Call ${esc(p)}">${ICON.call}<span>${esc(p)}</span></a>
+    <a class="lead-wa" href="${wa(p)}" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp">${ICON.wa}<span>WhatsApp</span></a>
   </div>`;
+// "uttar-pradesh" -> "Uttar Pradesh" when the state's name hasn't loaded yet
+const prettyId = id => String(id || '').split(/[-_]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
 // Names are typed, so match them loosely — "sara" and "Sara " are one person.
 const norm = s => (s||'').trim().toLowerCase();
 
@@ -1886,8 +1969,7 @@ function batchCard(b){
   const pin = dead ? `<span class="pin declined">Dead</span>`
     : tries ? `<span class="pin call_back">No answer ×${tries}</span>`
     : `<span class="pin">To call</span>`;
-  const foot = [esc(st ? st.name : b.state)];
-  if(b.niche) foot.push(esc(nicheName(b.niche)));
+  const foot = [esc((st ? st.name : prettyId(b.state)) + (b.niche ? ' \u00b7 ' + nicheName(b.niche) : ''))];
   if(dead){
     const left = Math.max(0, Math.ceil((ms(b.deadAt) + DEAD_DAYS * 86400000 - Date.now()) / 86400000));
     foot.push(`Marked dead ${ago(b.deadAt)} · leaves your list in ${left} day${left === 1 ? '' : 's'}`);
@@ -1902,15 +1984,15 @@ function batchCard(b){
     actions = `<div class="lead-actions"><button class="btn quiet sm" data-act="b-undo" data-id="${b.id}">Undo</button></div>`;
   }else if(pileOpen.has(b.id)){
     actions = `<div class="say">
-      <textarea id="pn-${b.id}" rows="1" placeholder="Anything the caller should know? (optional)"></textarea>
-      <button class="btn c sm" data-act="b-pile-go" data-id="${b.id}">Send</button>
+      <textarea id="pn-${b.id}" rows="2" placeholder="Note for the caller, e.g. ask for Mr. Verma after 6 pm (optional)"></textarea>
+      <button class="btn c sm" data-act="b-pile-go" data-id="${b.id}">Send to pile</button>
       <button class="btn quiet sm" data-act="b-pile-no" data-id="${b.id}">Cancel</button>
     </div>`;
   }else{
     actions = `<div class="lead-actions">
-      <button class="btn c sm" data-act="b-pile" data-id="${b.id}">Send to pile</button>
-      <button class="btn quiet sm" data-act="b-retry" data-id="${b.id}">No answer, retry</button>
-      <button class="btn del sm" data-act="b-dead" data-id="${b.id}">Dead</button>
+      <button class="btn c sm ico" data-act="b-pile" data-id="${b.id}">${ICON.check}Send to pile</button>
+      <button class="btn quiet sm ico" data-act="b-retry" data-id="${b.id}" title="No answer \u2014 keep it and try again later">${ICON.retry}No answer</button>
+      <button class="btn dead sm ico" data-act="b-dead" data-id="${b.id}" title="Wrong number, shut down, or not a fit">${ICON.x}Dead</button>
     </div>`;
   }
 
@@ -2048,13 +2130,13 @@ function drawNextUp(){
   const claimedToday = mine.filter(l => isToday(l.claimedAt)).length;
   const callBacks = mine.filter(l => l.status === 'call_back').length;
   const soldToday = mine.filter(l => l.status === 'sold' && isToday(l.updatedAt)).length;
-  slot.innerHTML = `<div class="card">
+  slot.innerHTML = `<div class="card next">
     <h2>Next up</h2>
     <p class="note">The venue that\u2019s been waiting longest.</p>
     ${next ? `
       <div class="next-name">${esc(next.venue)}</div>
       ${next.address ? `<div class="next-where">${esc(next.address)}</div>` : ''}
-      <div class="next-tel">${esc(next.phone)}</div>
+      <a class="next-tel" href="${tel(next.phone)}">${ICON.call}${esc(next.phone)}</a>
       <div class="next-meta">Found by ${tag(next.addedByName)} \u00b7 added ${ago(next.addedAt)}</div>
       <button class="btn c wide" data-act="claim" data-id="${next.id}">Claim and call</button>`
     : `<div class="next-empty">Nothing waiting. New venues land here the moment fieldwork adds them.</div>`}
@@ -2303,9 +2385,10 @@ function drawPanel(){
 
 /* ── add form ── */
 function addForm(){
-  return `<div class="card">
+  return `<div class="card add collapsed" id="addCard">
+    <button type="button" class="add-toggle" id="addToggle" aria-expanded="false">${ICON.plus}<span>Add a business you found yourself</span></button>
     <h2>New lead</h2>
-    <p class="note">Lands on the pile the moment you save it.</p>
+    <p class="note">Found a business outside your batch? Add it here \u2014 it goes straight onto the pile.</p>
     <div id="dupe"></div>
     <div class="pair">
       <div class="field">
@@ -2367,7 +2450,14 @@ function wireAddForm(){
       btn.disabled = false;
     }
   };
-  venue.focus();
+  const tog = $('addToggle');
+  if(tog) tog.onclick = () => {
+    const open = !$('addCard').classList.toggle('collapsed');
+    tog.setAttribute('aria-expanded', open);
+    if(open) venue.focus();
+  };
+  // Don't pop the keyboard open on phones the moment the page loads.
+  if(!window.matchMedia || matchMedia('(min-width:901px)').matches) venue.focus();
 }
 
 /* ── lead card ── */

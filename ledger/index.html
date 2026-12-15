@@ -258,6 +258,33 @@
     padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:500;box-shadow:0 8px 28px rgba(25,29,25,.3);
     opacity:0;pointer-events:none;transition:opacity .18s, transform .18s;z-index:200;max-width:90vw;text-align:center;}
   .toast.up{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* ═══════════ polish pass ═══════════ */
+  :focus-visible{outline:2px solid var(--text);outline-offset:2px;}
+  .tag.plain{font-family:var(--font-sans);text-transform:none;letter-spacing:0;font-size:11.5px;border-color:transparent;background:transparent;padding:4px 2px;}
+  .link-btn.del#bDelAll{color:var(--faint);font-size:12.5px;}
+  .link-btn.del#bDelAll:hover{color:var(--red);}
+  .lead-row{transition:background .12s;}
+  .lead-row:hover{background:var(--surface-3);}
+  .lead-name{font-size:15px;}
+  @media (max-width:760px){
+    .lead-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px 12px;padding:13px 14px 13px 16px;}
+    .lead-row .num{display:none;}
+    .lead-row .pick{grid-row:1;align-self:center;}
+    .lead-row:has(.pick){grid-template-columns:auto minmax(0,1fr) auto;}
+    .lead-row:has(.pick) .lead-phone-cell,.lead-row:has(.pick) .lead-meta{grid-column:2 / -1;}
+    .lead-status{grid-column:1 / -1;justify-self:start;}
+    .lead-main{order:0;grid-row:auto;}
+    .lead-phone-cell{order:0;grid-column:1 / 2;}
+    .lead-meta{order:0;grid-column:2 / -1;justify-content:flex-end;}
+    .pills{flex-wrap:wrap;overflow:visible;}
+    .pill.go{margin-left:0;}
+    .row-acts{order:0;grid-row:1;grid-column:-2 / -1;margin:0;gap:4px;}
+    .row-acts .link-btn{padding:6px 8px;border-radius:7px;background:var(--surface-2);font-size:12.5px;}
+    .lead-sub{white-space:normal;}
+    .lead-phone{font-size:14px;color:var(--text);padding:2px 0;}
+    .lead-meta:empty{display:none;}
+  }
 </style>
 </head>
 <body>
@@ -829,7 +856,7 @@ function renderBoardShell(){
 
     <div class="toolbar">
       <select id="bNicheFilter" aria-label="Show one niche"></select>
-      <div class="search-wrap"><input type="text" id="bSearch" placeholder="Search names in this list, or type a full phone number to find it anywhere"></div>
+      <div class="search-wrap"><input type="text" id="bSearch" placeholder="Search a name, or a full phone number (searches every state)"></div>
     </div>
     <div class="pills" id="bTabs"></div>
     <div id="bList"></div>`;
@@ -1233,7 +1260,7 @@ function bizRow(b, opts = {}){
     if(b.deadBy) meta.push(`<span class="tag red">Dead by ${esc(b.deadBy)}</span>`);
     sub = [sub, `back with you ${ago(b.graveyardAt)}`].filter(Boolean).join(' · ');
   }
-  if(b.niche && !(board && board.niche && view === 'state')) meta.unshift(`<span class="tag">${esc(nicheName(b.niche))}</span>`);
+  if(b.niche && !(board && board.niche && view === 'state')) meta.unshift(`<span class="tag plain">${esc(nicheName(b.niche))}</span>`);
   if((b.rounds || 1) > 1) meta.push(`<span class="tag">Round ${b.rounds}</span>`);
   if(opts.anyState && b.stage !== 'graveyard') meta.unshift(`<span class="tag">${esc(stateName(b.state))}</span>`);
 
