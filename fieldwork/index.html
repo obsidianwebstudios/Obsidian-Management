@@ -1763,7 +1763,6 @@ function listenNames(){
     snap.docs.forEach(d => { const v = d.data(); if(v && v.name) m[d.id.toUpperCase()] = v.name; });
     NAMES = m;
     if(me) paintChip();
-    else if(me) $('who').innerHTML = `<span class="dot"></span><b>${esc(plain(me.name))}</b>`;
     draw();
   }, e => console.error('names', e));   // without the rule, IDs simply show alone
 }
@@ -2940,7 +2939,12 @@ function paintChip(){
   if(!me) return;
   const pic = profile && profile.photo;
   $('who').innerHTML = (pic ? `<img class="pic" src="${esc(pic)}" alt="">` : `<span class="dot"></span>`)
-    + `<b>${esc(plain(me.name))}</b><span class="sep"></span><span class="go-t">Visit profile</span>`;
+    + `<b>${esc(chipName())}</b><span class="sep"></span><span class="go-t">Visit profile</span>`;
+}
+// "FW999 · Ravi Kumar": the shared names list first, else the person's own profile.
+function chipName(){
+  const full = nameOf(me.name) || (profile && profile.fullName) || '';
+  return full ? `${me.name} \u00b7 ${full}` : me.name;
 }
 
 function perfHtml(){
