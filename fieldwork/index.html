@@ -669,6 +669,24 @@ select.sel:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(
   .list-head .find{flex:1 1 100%;max-width:none}
   #listSlot{padding:10px}
 }
+
+/* ───── hours (admin) ───── */
+.hrs-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.hrs-head h2{margin:0}
+.hrs-tools{display:flex;gap:8px;align-items:center}
+.hrs-tools input[type=month]{padding:7px 10px;font-size:13.5px;border-radius:8px;border:1px solid var(--line-2);background:var(--field);font-family:inherit}
+.hrs-row{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.hrs-row:hover{background:var(--sheet-2)}
+.hrs-row span b{display:block;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.hrs-row span small{display:block;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-top:2px}
+.hrs-who{font-size:13.5px}
+.hrs-who small{text-transform:none!important;letter-spacing:0!important;font-weight:500!important;font-size:12px!important}
+.hrs-out{color:var(--amber)}
+.hrs-days{background:var(--sheet-2);border-radius:10px;padding:6px 12px;margin:6px 0 10px}
+.hrs-day{display:grid;grid-template-columns:1.2fr repeat(4,1fr);gap:10px;padding:6px 0;font-size:13px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.hrs-day:last-child{border-bottom:none}
+.hrs-day-h{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+@media (max-width:640px){ .hrs-row{grid-template-columns:1fr 1fr 1fr} .hrs-who{grid-column:1/-1} .hrs-day{grid-template-columns:1.3fr 1fr 1fr 1fr} .hrs-day span:last-child{display:none} }
 </style>
 </head>
 <body>
@@ -786,7 +804,7 @@ window.FIREBASE = {
       serverTimestamp: fs.serverTimestamp, arrayUnion: fs.arrayUnion,
       query: fs.query, orderBy: fs.orderBy, deleteDoc: fs.deleteDoc,
       where: fs.where, limit: fs.limit,
-      getDoc: fs.getDoc, setDoc: fs.setDoc,
+      getDoc: fs.getDoc, setDoc: fs.setDoc, getDocs: fs.getDocs,
       getDocFromServer: fs.getDocFromServer, writeBatch: fs.writeBatch,
       auth: au.getAuth(app),
       signIn: au.signInWithEmailAndPassword,
@@ -1004,7 +1022,10 @@ function doorError(msg){
 
 // Signing out on a shared address would end the other tab's session too,
 // so "Sign out" only clears this side unless nothing else is using it.
-function leaveSite(){
+async function leaveSite(){
+  // one last check-in so the session ends at sign-out
+  try{ await hrsCheckIn(); }catch(e){}
+  stopHours();
   FB.signOut(FB.auth);
 }
 
@@ -1101,6 +1122,186 @@ $('findClear').onclick = () => {
 
 $('leave').onclick = leaveSite;   // onAuthStateChanged returns us to the door
 
+/* ══════════════════════════════════════════════════════════════
+   HOURS — how long each Fieldwork / Second Leg person works.
+   A session is one unbroken stretch of activity. While someone is
+   active, the page checks in every 2 minutes (one write, stamped with
+   Firebase's own clock). After 10 minutes with no click, key, scroll
+   or touch, check-ins stop; the next activity starts a new session.
+   Each check-in also says how long since the last activity, so a
+   session ends at the last real activity, not at the 10-minute mark.
+   Only the admin can read these. Nobody is ever blocked.
+   ══════════════════════════════════════════════════════════════ */
+const CHECKIN_MS = 2 * 60 * 1000;
+const IDLE_MS    = 10 * 60 * 1000;
+const WORK_START = 11, WORK_END = 19;   // usual hours, India time, Mon–Sat
+let hrsSession = null;   // the open session's doc ref
+let hrsTimer = null;
+let hrsLastAct = Date.now();
+let hrsBusy = false;
+
+function hrsTracked(){ return me && (me.role === 'finder' || me.role === 'closer'); }
+
+async function hrsOpen(){
+  if(hrsBusy || hrsSession || !hrsTracked()) return;
+  hrsBusy = true;
+  try{
+    hrsSession = await FB.addDoc(FB.collection(db, 'sessions'), {
+      emp: me.name, role: me.role, start: FB.serverTimestamp(), last: FB.serverTimestamp(), idle: 0
+    });
+  }catch(e){ console.error('hours: start', e); }
+  hrsBusy = false;
+}
+
+async function hrsCheckIn(){
+  if(!hrsTracked()) return;
+  const idle = Date.now() - hrsLastAct;
+  if(idle > IDLE_MS){ hrsSession = null; return; }        // gone idle: stop counting
+  if(!hrsSession){ await hrsOpen(); return; }
+  try{
+    await FB.updateDoc(hrsSession, { last: FB.serverTimestamp(), idle: Math.min(600, Math.max(0, Math.round(idle / 1000))) });
+  }catch(e){
+    // e.g. the laptop slept for a while: the old session can't be stretched over the gap
+    hrsSession = null;
+    await hrsOpen();
+  }
+}
+
+function hrsActivity(){
+  const wasIdle = Date.now() - hrsLastAct > IDLE_MS;
+  hrsLastAct = Date.now();
+  if(hrsTracked() && (wasIdle || !hrsSession)) hrsOpen();
+}
+let hrsMoveAt = 0;
+['click', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach(ev =>
+  window.addEventListener(ev, hrsActivity, { passive: true, capture: true }));
+window.addEventListener('pointermove', () => {
+  const t = Date.now(); if(t - hrsMoveAt > 15000){ hrsMoveAt = t; hrsActivity(); }
+}, { passive: true });
+
+function startHours(){
+  stopHours();
+  if(!hrsTracked()) return;
+  hrsLastAct = Date.now();
+  hrsOpen();
+  hrsTimer = setInterval(hrsCheckIn, CHECKIN_MS);
+}
+function stopHours(){
+  if(hrsTimer){ clearInterval(hrsTimer); hrsTimer = null; }
+  hrsSession = null;
+}
+
+/* ── owner: the Hours tab ── */
+let hrsMonth = (() => { const d = new Date(Date.now() + 330 * 60000); return d.toISOString().slice(0, 7); })();
+let hrsData = null;      // { month, people: [...] }
+let hrsLoading = false;
+const hrsOpenRows = new Set();
+
+const IST = 330 * 60000;
+const istParts = t => { const d = new Date(t + IST); return { day: d.toISOString().slice(0, 10), dow: d.getUTCDay(), hm: d.toISOString().slice(11, 16) }; };
+const fmtHM = msv => { const m = Math.round(msv / 60000); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };
+
+// The part of [a,b] that falls inside 11:00–19:00 India time, Mon–Sat.
+function insideHours(a, b){
+  let inside = 0;
+  const startDay = Date.parse(istParts(a).day + 'T00:00:00Z') - IST;
+  for(let d = startDay; d < b; d += 86400000){
+    if(new Date(d + IST).getUTCDay() === 0) continue;   // Sunday
+    const ws = d + WORK_START * 3600000, we = d + WORK_END * 3600000;
+    inside += Math.max(0, Math.min(b, we) - Math.max(a, ws));
+  }
+  return inside;
+}
+
+async function loadHours(){
+  if(hrsLoading) return;
+  hrsLoading = true; renderPanel();
+  const month = hrsMonth;
+  const from = Date.parse(month + '-01T00:00:00Z') - IST;
+  const [y, m] = month.split('-').map(Number);
+  const to = Date.parse(`${m === 12 ? y + 1 : y}-${String(m === 12 ? 1 : m + 1).padStart(2, '0')}-01T00:00:00Z`) - IST;
+  try{
+    const snap = await FB.getDocs(FB.query(FB.collection(db, 'sessions'),
+      FB.where('start', '>=', new Date(from)), FB.where('start', '<', new Date(to))));
+    const people = {};
+    snap.docs.forEach(d => {
+      const s = d.data();
+      const a = ms(s.start), last = ms(s.last);
+      if(!a || !last) return;
+      const b = Math.max(a, last - (s.idle || 0) * 1000);
+      const dur = b - a;
+      const p = people[s.emp] || (people[s.emp] = { id: s.emp, role: s.role, total: 0, outside: 0, days: {} });
+      const { day } = istParts(a);
+      const dd = p.days[day] || (p.days[day] = { day, first: a, lastAct: b, total: 0, outside: 0 });
+      const out = dur - insideHours(a, b);
+      p.total += dur; p.outside += out;
+      dd.total += dur; dd.outside += out;
+      dd.first = Math.min(dd.first, a); dd.lastAct = Math.max(dd.lastAct, b);
+    });
+    hrsData = { month, people: Object.values(people).sort((x, y) => x.id.localeCompare(y.id)) };
+  }catch(e){
+    console.error('hours', e);
+    toast(e.code === 'permission-denied' ? 'Hours aren’t readable yet. Publish the new Firestore rules.' : 'Couldn’t load hours.');
+    hrsData = { month, people: [] };
+  }
+  hrsLoading = false;
+  if(tab === 'hours') renderPanel();
+}
+
+function hoursPanel(){
+  const head = `<div class="card">
+    <div class="hrs-head">
+      <div><h2>Hours</h2><p class="note" style="border:none;padding:0;margin:4px 0 0">Active time on Fieldwork and Second Leg. Usual hours: 11 AM–7 PM, Mon–Sat. Time outside them still counts and is shown separately.</p></div>
+      <div class="hrs-tools">
+        <input type="month" id="hrsMonth" value="${hrsMonth}">
+        <button class="btn quiet sm" id="hrsCsv" ${hrsData && hrsData.people.length ? '' : 'disabled'}>Download CSV</button>
+      </div>
+    </div>`;
+  if(hrsLoading || !hrsData || hrsData.month !== hrsMonth) return head + `${skeleton(2)}</div>`;
+  if(!hrsData.people.length) return head + `<div class="team-empty">No hours recorded for this month yet.</div></div>`;
+  const rows = hrsData.people.map(p => {
+    const days = Object.values(p.days).sort((a, b) => a.day.localeCompare(b.day));
+    const open = hrsOpenRows.has(p.id);
+    return `<div class="hrs-row" data-hrs="${esc(p.id)}">
+        <span class="hrs-who">${tag(p.id)}<small>${p.role === 'closer' ? 'Second Leg' : 'Fieldwork'}</small></span>
+        <span><b>${fmtHM(p.total)}</b><small>Total</small></span>
+        <span><b>${days.length}</b><small>Days</small></span>
+        <span><b>${fmtHM(days.length ? p.total / days.length : 0)}</b><small>Per day</small></span>
+        <span><b class="${p.outside > 60000 ? 'hrs-out' : ''}">${fmtHM(p.outside)}</b><small>Outside hours</small></span>
+      </div>
+      ${open ? `<div class="hrs-days">
+        <div class="hrs-day hrs-day-h"><span>Day</span><span>First sign-in</span><span>Last activity</span><span>Hours</span><span>Outside</span></div>
+        ${days.map(d => `<div class="hrs-day"><span>${new Date(d.day + 'T00:00:00Z').toLocaleDateString(undefined, { weekday:'short', day:'numeric', month:'short', timeZone:'UTC' })}</span>
+          <span>${istParts(d.first).hm}</span><span>${istParts(d.lastAct).hm}</span><span>${fmtHM(d.total)}</span>
+          <span class="${d.outside > 60000 ? 'hrs-out' : ''}">${d.outside > 60000 ? fmtHM(d.outside) : '—'}</span></div>`).join('')}
+      </div>` : ''}`;
+  }).join('');
+  return head + `<div class="hrs-list">${rows}</div><p class="form-hint" style="text-align:left">Tap a person to see each day. Times are India time.</p></div>`;
+}
+
+function wireHours(root){
+  const mi = $('hrsMonth');
+  if(mi) mi.onchange = () => { if(mi.value){ hrsMonth = mi.value; hrsOpenRows.clear(); loadHours(); } };
+  root.querySelectorAll('[data-hrs]').forEach(r => r.onclick = () => {
+    const id = r.dataset.hrs;
+    hrsOpenRows.has(id) ? hrsOpenRows.delete(id) : hrsOpenRows.add(id);
+    renderPanel();
+  });
+  const csv = $('hrsCsv');
+  if(csv) csv.onclick = () => {
+    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const lines = [['Employee', 'Name', 'Side', 'Day', 'First sign-in', 'Last activity', 'Hours', 'Outside hours'].map(q).join(',')];
+    hrsData.people.forEach(p => Object.values(p.days).sort((a, b) => a.day.localeCompare(b.day)).forEach(d =>
+      lines.push([p.id, nameOf(p.id), p.role === 'closer' ? 'Second Leg' : 'Fieldwork', d.day, istParts(d.first).hm, istParts(d.lastAct).hm,
+        (d.total / 3600000).toFixed(2), (d.outside / 3600000).toFixed(2)].map(q).join(','))));
+    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `Relay hours ${hrsMonth}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+}
+
 function enter(){
   const finder = me.role === 'finder';
   tab = me.role === 'admin' ? 'board' : (finder ? 'batch' : 'pool');
@@ -1143,6 +1344,7 @@ function enter(){
     wireAddForm();
   }
   loadProfile();
+  startHours();
   draw();
 }
 
@@ -1288,6 +1490,7 @@ async function publishName(fullName){
 }
 
 function stop(){
+  stopHours();
   if(namesUnsub){ namesUnsub(); namesUnsub = null; }
   NAMES = {};
   if(unsub){ unsub.forEach(u => u()); unsub = null; }
@@ -1907,7 +2110,7 @@ function drawHeadline(){
 
 function drawTabs(){
   const defs = me.role === 'admin'
-    ? [['board','Everything',leads.length],['people','People',null],['stale','Needs a look',stale().length],['access','States',null]]
+    ? [['board','Everything',leads.length],['people','People',null],['stale','Needs a look',stale().length],['access','States',null],['hours','Hours',null]]
     : me.role === 'closer'
       ? [['pool','The pile',pool().length],['mine','Claimed by me',mineC().length]]
       : (() => {
@@ -2025,6 +2228,7 @@ function renderPanel(){
 
   if(tab === 'people'){ p.innerHTML = peoplePanel(); return; }
   if(tab === 'access'){ p.innerHTML = accessPanel(); wireAccess(p); return; }
+  if(tab === 'hours'){ if(!hrsData || hrsData.month !== hrsMonth){ if(!hrsLoading) loadHours(); } p.innerHTML = hoursPanel(); wireHours(p); return; }
 
 
   let list, empty;
@@ -2070,6 +2274,7 @@ function drawPanel(){
   if(a && a.id === 'findInput') { renderPanel(); return; }   // safe to refresh the list under it
   if(a && a.tagName === 'TEXTAREA' && (a.id.startsWith('say-') || a.id.startsWith('pn-'))) return;
   if(a && a.id === 'accNew') return;
+  if(a && a.id === 'hrsMonth') return;
   if(tab === 'add' && a && a.tagName === 'INPUT' && ['fVenue','fPhone','fAddr'].includes(a.id)) return;
   renderPanel();
 }
