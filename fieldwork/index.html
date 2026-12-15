@@ -1628,8 +1628,7 @@ function enter(){
   listen();
   listenNames();
   if(finder){
-    $('addSlot').innerHTML = `<div id="reqSlot"></div>` + addForm();
-    wireAddForm();
+    $('addSlot').innerHTML = `<div id="reqSlot"></div>`;   // businesses come only from batches now
   }
   loadProfile();
   startHours();
@@ -2499,7 +2498,7 @@ function renderFinderList(){
   const sets = finderSets();
   let list = (sets[tab] || sets.all).slice().sort((a,b) => ms(b.updatedAt) - ms(a.updatedAt));
   const EMPTY = {
-    all:    ['Nothing from you yet', 'Add your first venue and it lands on the pile straight away.'],
+    all:    ['Nothing from you yet', 'Businesses you send to the pile from your batch show up here.'],
     new:    ['Nothing on the pile', 'Every venue you added has been picked up.'],
     picked: ['Nothing picked up yet', 'Venues show up here once a caller claims them.'],
     sold:   ['No sales yet', 'Venues that close show up here.']
@@ -2541,7 +2540,7 @@ function renderPanel(){
     empty = `<div class="empty"><div class="ring"></div><b>Nothing claimed yet</b><p>Open the pile and take the one at the top.</p></div>`;
   }else{
     list = mineF();
-    empty = `<div class="empty"><div class="ring"></div><b>Nothing from you yet</b><p>Add your first venue and it lands on the pile straight away.</p></div>`;
+    empty = `<div class="empty"><div class="ring"></div><b>Nothing from you yet</b><p>Businesses you send to the pile from your batch show up here.</p></div>`;
   }
 
   list = list.slice().sort((a,b) => ms(b.updatedAt) - ms(a.updatedAt));
