@@ -960,7 +960,7 @@ let term = '';   // search box contents
    Fieldworkers request businesses 50 at a time from the states the admin
    gave them. Every limit here is also enforced by the Firestore rules,
    using Firebase's clock — the page is only the friendly front of it. */
-const BATCH_SIZE = 50, DAILY_BATCHES = 3, DEAD_DAYS = 30;
+const BATCH_SIZE = 50, DAILY_BATCHES = 2, DEAD_DAYS = 30;
 let batch = [];            // businesses handed to me (in my batch, or dead < 30 days)
 let batchReady = false;
 let quota = null;          // quota/{me}: how many batches today
