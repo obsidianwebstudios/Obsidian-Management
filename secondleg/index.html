@@ -1001,6 +1001,240 @@ input[type=text],input[type=tel],input[type=email],input[type=date],input[type=p
 }
 
 body.prof-open .bar .tabs,body.prof-open .bar .find{display:none}
+
+/* ═══════════ NEW SCREENS — final Obsidian design ═══════════ */
+:root{--o:#818576;--o-ink:#151515;--k:#151515;--c:#F5F5F6;--mute:#7C7F87;--ln:#E6E7EA;--pe:#FCE7DC;--pe-ink:#B4501F;--bl:#2F6BFF}
+.v2-on .wrap{padding-top:4px}
+#v2{display:flex;flex-direction:column;gap:16px;padding-bottom:20px}
+#v2.hidden{display:none}
+.v2-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:2px 0 2px}
+.v2-h1{font-size:46px;font-weight:300;letter-spacing:-.035em;line-height:1.05;margin:0;color:var(--k)}
+.v2-soft{color:#6E7A96}
+.v2-sub{margin:6px 0 0;font-size:13.5px;color:var(--mute)}
+.v2-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.v2-card{background:var(--c);border:1px solid #fff;border-radius:28px;box-shadow:0 6px 24px rgba(0,0,0,.05);padding:22px;min-width:0;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+.v2-card.dark{background:var(--k);border-color:var(--k);color:#fff}
+.v2-card.dark small{color:#D5D7CF}
+.v2-hero{position:relative;overflow:hidden;background:var(--o);border-radius:28px;padding:24px;color:var(--o-ink);box-shadow:0 14px 34px rgba(60,62,50,.25);display:flex;flex-direction:column;gap:4px;min-height:190px;box-sizing:border-box;min-width:0}
+.v2-hero > *:not(.v2-glass){position:relative;z-index:1}
+.v2-hero.tall{min-height:236px}
+.v2-hero.wide{flex-direction:row;align-items:center;justify-content:space-between;gap:30px;min-height:142px}
+.v2-hero-r{flex:1;max-width:400px;display:flex;flex-direction:column;gap:6px}
+.v2-hero small{font-size:13px}
+.v2-glass{position:absolute;right:46px;top:24px;width:112px;height:80px;border-radius:16px;border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);transform:rotate(-8deg)}
+.v2-glass.b{right:24px;top:16px;transform:rotate(4deg);background:rgba(255,255,255,.08)}
+.v2-big{font-size:60px;font-weight:300;letter-spacing:-.04em;line-height:1.05}
+.v2-big em,.v2-mid em{font-style:normal;font-size:18px;letter-spacing:0;margin-left:8px;opacity:.7}
+.v2-mid{font-size:44px;font-weight:300;letter-spacing:-.035em;line-height:1.1}
+.v2-stats{display:flex;gap:18px;font-size:12.5px;margin-top:8px}
+.v2-bars{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:12px}
+.v2-hero-r .v2-bars{margin-top:0;padding-top:0}
+.v2-bars span{flex:1;height:22px;background:repeating-linear-gradient(90deg,#151515 0 2px,transparent 2px 6px);-webkit-mask:linear-gradient(90deg,#000 var(--p),rgba(0,0,0,.28) var(--p));mask:linear-gradient(90deg,#000 var(--p),rgba(0,0,0,.28) var(--p))}
+.v2-bars i{font-style:normal;background:#151515;color:#E4E6DD;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;white-space:nowrap}
+.v2-cap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.v2-cap h3{margin:0;font-size:17px;font-weight:500;flex:1;letter-spacing:-.01em;color:var(--k)}
+.v2-cap2{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.v2-cap2 small{font-size:13px}
+.v2-ico{width:34px;height:34px;border-radius:50%;background:#E7E8EA;display:inline-flex;align-items:center;justify-content:center;color:#151515;flex:none}
+.v2-ico svg,.v2-go svg{width:16px;height:16px}
+.v2-ico.bl{background:#EEF2FE;color:var(--bl);width:32px;height:32px}
+.v2-go{width:34px;height:34px;border-radius:50%;background:#E7E8EA;border:0;display:flex;align-items:center;justify-content:center;color:#151515;cursor:pointer;flex:none;padding:0}
+.v2-go.w{background:#fff}
+.v2-dim{color:var(--mute);font-size:12.5px;margin:0}
+.v2-card.dark .v2-dim{color:#B8BAB0}
+.v2-tiny{font-size:11.5px;color:var(--mute);margin:2px 0 0}
+.v2-pad{padding:14px 4px}
+.v2-eyebrow{font-size:11.5px;letter-spacing:.04em;color:var(--mute);margin:0}
+.v2-h2{font-size:32px;font-weight:300;letter-spacing:-.03em;margin:2px 0 0;line-height:1.1;color:var(--k)}
+/* buttons */
+.v2-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;background:#fff;border:1px solid var(--ln);color:#151515;font:500 14px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer;white-space:nowrap;box-sizing:border-box}
+.v2-btn:hover{background:#FAFAFA}
+.v2-btn:disabled{cursor:default}
+.v2-btn svg{width:16px;height:16px;flex:none}
+.v2-btn.dk{background:#151515;border-color:#151515;color:#fff}
+.v2-btn.dk:hover{background:#2a2a2a}
+.v2-btn.ol{background:var(--o);border-color:var(--o);color:#151515}
+.v2-btn.ol:hover{background:#767A6B}
+.v2-btn.pe{background:var(--pe);border-color:var(--pe);color:var(--pe-ink)}
+.v2-btn.grey{background:#E4E5E8;border-color:#E4E5E8;color:#5B5E66}
+.v2-btn.wide{width:100%}
+.v2-btn.flex{flex:1;min-width:0}
+.v2-btn.sm{height:36px;padding:0 16px;font-size:13px}
+.v2-link{background:none;border:0;color:var(--bl);font:500 13px/1.2 inherit;font-family:inherit;cursor:pointer;padding:0}
+.v2-link.c{align-self:center;margin-top:2px}
+.v2-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.v2-row.nowrap{flex-wrap:nowrap}
+.v2-chip{display:inline-flex;align-items:center;align-self:flex-start;background:#E2E4DA;color:#3A3D31;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600}
+.v2-card.dark .v2-chip{margin-top:auto}
+.v2-chip.pe{background:var(--pe);color:var(--pe-ink)}
+.v2-head .v2-chip{align-self:center}
+/* inputs */
+.v2-lab{font-size:12px;color:var(--mute);margin:2px 0 -4px}
+.v2-sel{height:44px;border-radius:14px;border:1px solid var(--ln);background:#fff;padding:0 14px;font:400 14px inherit;font-family:inherit;color:#151515;box-sizing:border-box;width:100%}
+.v2-sel.pill{border-radius:999px;width:auto;border-color:#fff}
+.v2-sel.flex{flex:1;width:auto;min-width:0;border-radius:999px}
+.v2-skel{background:#ECEDEF;border-radius:14px}
+.v2-msg{font-size:12.5px;margin:0;color:#3A6B2F}
+.v2-msg.err{color:var(--pe-ink)}
+.v2-note,.v2-in{width:100%;box-sizing:border-box;border:1px solid var(--ln);border-radius:16px;background:#fff;padding:11px 14px;font:400 13.5px/1.4 inherit;font-family:inherit;resize:vertical;min-height:44px}
+.v2-in{border-radius:999px;height:44px;min-height:0;padding:0 16px;flex:1;min-width:0}
+.v2-search{display:flex;align-items:center;gap:8px;height:44px;border-radius:999px;background:#fff;padding:0 16px;min-width:250px;box-sizing:border-box}
+.v2-search svg{width:16px;height:16px;color:var(--mute);flex:none}
+.v2-search input{border:0;background:none;font:400 14px inherit;font-family:inherit;outline:none;flex:1;min-width:0}
+/* filter pills */
+.v2-fps{display:flex;gap:8px;flex-wrap:wrap}
+.v2-fp{height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--ln);background:#fff;font:500 13px/1 inherit;font-family:inherit;cursor:pointer;color:#151515}
+.v2-fp.on{background:#151515;border-color:#151515;color:#fff}
+/* grids */
+.v2-g2{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:16px}
+.v2-g3{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:16px}
+.v2-g3b{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr) minmax(0,1.1fr);gap:16px}
+.v2-g21{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px}
+.v2-gp{display:grid;grid-template-columns:minmax(250px,.95fr) minmax(0,3fr);gap:16px;align-items:start}
+.v2-stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+/* fieldwork: now calling */
+.v2-now{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.v2-now-l{display:flex;flex-direction:column;gap:6px}
+.v2-now-l .v2-row{margin-top:12px}
+.v2-now-r{display:flex;flex-direction:column;gap:10px}
+.v2-empty{align-items:flex-start}
+.v2-empty b{font-size:16px;font-weight:500}
+/* table */
+.v2-scroll{overflow-x:auto}
+.v2-t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+.v2-t th,.v2-t td{padding:11px 8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:middle}
+.v2-t th{font-size:12px;font-weight:500;color:var(--mute)}
+.v2-t td b{display:block;font-weight:500}
+.v2-t td small{display:block;font-size:11.5px;color:var(--mute);margin-top:1px}
+.v2-t .r{text-align:right}
+.v2-t .mono{font-variant-numeric:tabular-nums;white-space:nowrap}
+.v2-t tfoot td{border-bottom:0;font-weight:600}
+.v2-t tr.pick{cursor:pointer}
+.v2-t tr.pick:hover td{background:#FAFAFB}
+.v2-t tr.on td{background:#fff}
+.v2-n{color:#6E7A96;width:56px}
+.v2-st{display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:500;background:#ECEDEF;color:#151515;white-space:nowrap}
+.v2-st.dk{background:#151515;color:#fff}
+.v2-st.ol{background:#E2E4DA;color:#3A3D31}
+.v2-st.pe{background:var(--pe);color:var(--pe-ink)}
+.v2-st.dash{background:#fff;border:1px dashed #B9BBC2}
+.v2-st.sm{font-size:11px;padding:3px 9px;margin-top:6px}
+.v2-track{display:flex;align-items:center;gap:8px}
+.v2-track div{flex:1;height:6px;border-radius:3px;background:#E4E5E8;overflow:hidden}
+.v2-track div i{display:block;height:6px;background:#151515;border-radius:3px}
+.v2-track div i.low{background:#E0662F}
+/* second leg */
+.v2-pool{display:flex;flex-direction:column;gap:10px}
+.v2-pc{background:#fff;border:1px solid var(--ln);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.v2-pc-h{display:flex;justify-content:space-between;gap:8px}
+.v2-pc-h b{font-size:15px;font-weight:600}
+.v2-pc-h small{font-size:11.5px;color:var(--mute);white-space:nowrap}
+.v2-q{font-size:13px;margin:4px 0 6px;line-height:1.35}
+.v2-board{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;overflow-x:auto}
+.v2-col{background:#ECEDEF;border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.v2-col.won{background:#E2E4DA}
+.v2-col-h{display:flex;justify-content:space-between;align-items:center;padding:4px 6px}
+.v2-col-h b{font-size:13.5px;font-weight:600}
+.v2-col-h small{font-size:12px;color:var(--mute)}
+.v2-kc{text-align:left;background:#fff;border:1.5px solid #fff;border-radius:16px;padding:12px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:2px}
+.v2-kc:hover{border-color:#D5D7DC}
+.v2-kc.on{border-color:var(--bl)}
+.v2-kc b{font-size:13.5px;font-weight:600;color:#151515}
+.v2-kc small{font-size:11.5px;color:var(--mute)}
+.v2-kc em{font-style:normal;font-size:11.5px;color:var(--mute)}
+.v2-kc em.late{color:var(--pe-ink);font-weight:500}
+.v2-sel-card{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+.v2-sel-l{display:flex;flex-direction:column;gap:6px}
+.v2-sel-r{display:flex;flex-direction:column;gap:10px}
+.v2-fn{background:#ECEDEF;border-radius:16px;padding:12px 14px;margin-top:8px;display:flex;flex-direction:column;gap:2px}
+.v2-fn small{font-size:11.5px;color:var(--mute)}
+.v2-fn p{margin:0 0 6px;font-size:13.5px;line-height:1.4}
+.v2-say{display:flex;gap:8px;margin-top:8px}
+/* admin overview */
+.v2-segs{display:flex;gap:8px;margin-top:auto;padding-top:14px}
+.v2-segs i{flex:1;height:5px;border-radius:3px;background:#E1E2E5}
+.v2-segs i.on{background:#151515}
+.v2-num{font-size:34px;font-weight:300;letter-spacing:-.03em}
+.v2-num small{font-size:13px;letter-spacing:0;color:var(--mute)}
+.v2-chart{display:flex;align-items:flex-end;gap:12px;height:190px;padding-top:28px}
+.v2-chart div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;gap:8px}
+.v2-chart i{display:block;width:100%;border-radius:10px;background:#E1E2E5;flex:none}
+.v2-chart .top i{background:repeating-linear-gradient(135deg,#151515 0 2px,#C9CACD 2px 7px)}
+.v2-chart .today:not(.top) i{background:repeating-linear-gradient(135deg,#9FB6F0 0 1.5px,#E8EEFC 1.5px 7px)}
+.v2-chart span{font-size:12px;color:var(--mute)}
+.v2-chart em{position:absolute;top:-26px;font-style:normal;background:var(--o);color:#151515;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.v2-alert{background:#fff;border:1px solid var(--ln);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.v2-alert-h{display:flex;gap:10px;align-items:flex-start}
+.v2-alert-h b{display:block;font-size:14px;font-weight:600}
+.v2-alert-h small{font-size:12px;color:var(--mute)}
+.v2-donut-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.v2-donut{width:122px;height:122px;border-radius:50%;position:relative;flex:none}
+.v2-donut span{position:absolute;inset:22px;border-radius:50%;background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;font-weight:300;line-height:1}
+.v2-donut small{font-size:11px;color:var(--mute);margin-top:3px}
+.v2-legend{flex:1;min-width:150px;display:flex;flex-direction:column;gap:7px}
+.v2-legend div{display:flex;align-items:center;gap:9px;font-size:13px}
+.v2-legend i{width:10px;height:10px;border-radius:3px;flex:none}
+.v2-legend span{flex:1}
+.v2-legend b{font-weight:600}
+.v2-sepl{height:1px;background:var(--ln);margin:6px 0 2px}
+.v2-hrs{display:flex;flex-direction:column;gap:8px}
+.v2-hr{display:flex;align-items:center;gap:10px;font-size:13px}
+.v2-hr span{width:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2-hr div{flex:1;height:8px;border-radius:4px;background:#E4E5E8;overflow:hidden}
+.v2-hr div i{display:block;height:8px;background:#151515;border-radius:4px}
+.v2-hr div i.low{background:#E0662F}
+.v2-hr b{width:44px;text-align:right;font-weight:500}
+
+/* top bar like the design: logo in the bar, chip + avatar on the right */
+.bar::before{content:"";width:46px;height:46px;border-radius:50%;flex:none;background:#151515 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A3A796' stroke-width='1.8'%3E%3Cpath d='M12 2 21 7v10l-9 5-9-5V7z'/%3E%3Cpath d='M12 2v20M3 7l9 5 9-5'/%3E%3C/svg%3E") center/20px no-repeat;order:0}
+.rail .logo{display:none}
+.rail{padding-top:112px}
+.bar .tabs{order:1}
+.v2-av{width:46px;height:46px;border-radius:50%;background:#151515;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;border:0;cursor:pointer;flex:none;font-family:inherit}
+.v2-stack-av{display:flex;align-items:center}
+.v2-stack-av span{width:38px;height:38px;border-radius:50%;background:#F5F5F6;border:2px solid #E8E9EB;display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;margin-left:-8px;color:#151515}
+.v2-stack-av span:first-child{margin-left:0}
+.v2-stack-av span.o{background:var(--o)}
+.v2-stack-av span.k{background:#151515;color:#fff}
+.tab[data-t=overview]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='3' y='3' width='7' height='7' rx='2'/%3E%3Crect x='14' y='3' width='7' height='7' rx='2'/%3E%3Crect x='3' y='14' width='7' height='7' rx='2'/%3E%3Crect x='14' y='14' width='7' height='7' rx='2'/%3E%3C/svg%3E")}
+.tab[data-t=board],.tab[data-t=ledger]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cellipse cx='12' cy='5' rx='8' ry='3'/%3E%3Cpath d='M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3'/%3E%3C/svg%3E")}
+.tab[data-t=pool]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='3' y='3' width='7' height='7' rx='2'/%3E%3Crect x='14' y='3' width='7' height='7' rx='2'/%3E%3Crect x='3' y='14' width='7' height='7' rx='2'/%3E%3Crect x='14' y='14' width='7' height='7' rx='2'/%3E%3C/svg%3E")}
+.tab[data-t=req]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
+.tab[data-t=retry]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E")}
+.tab[data-t=fu]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
+.tab[data-t=won],.tab[data-t=all]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z'/%3E%3C/svg%3E")}
+.tab[data-t=all]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M4 12h12m-4-5 5 5-5 5M20 4v16'/%3E%3C/svg%3E")}
+a.tab{text-decoration:none}
+body.v2-on.f-role .bar .find,body.v2-on.a-role .bar .find{display:none}
+body.v2-on .bar .tab b{background:var(--bl)}
+.who .go-t,.who .sep{display:none}
+@media (min-width:761px){ #leave{display:none} }
+
+@media (max-width:1100px){
+  .v2-g3b{grid-template-columns:1fr 1fr} .v2-g3b .v2-hero{grid-column:1 / -1}
+  .v2-g21,.v2-g2,.v2-gp,.v2-g3{grid-template-columns:1fr}
+  .v2-now,.v2-sel-card{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .bar::before{width:44px;height:44px}
+  .v2-h1{font-size:34px}
+  .v2-big{font-size:46px}
+  .v2-g3b{grid-template-columns:1fr}
+  .v2-hero.wide{flex-direction:column;align-items:stretch;gap:14px}
+  .v2-hero-r{max-width:none}
+  .v2-chart{gap:6px;height:160px}
+  .v2-glass{display:none}
+  .v2-board{grid-template-columns:repeat(4,minmax(170px,1fr))}
+  .v2-search{min-width:0;flex:1 1 100%}
+  .v2-card{padding:18px;border-radius:24px}
+  .v2-t th:nth-child(3),.v2-t td:nth-child(3){display:none}
+  .v2-head .v2-acts{width:100%}
+  .v2-av{width:44px;height:44px}
+  .v2-stack-av{display:none}
+}
+body.split-on .wrap,body.prof-open .wrap,.wrap{max-width:none}
+.v2-kc .v2-st{align-self:flex-start}
+
 </style>
 </head>
 <body>
@@ -1054,6 +1288,7 @@ body.prof-open .bar .tabs,body.prof-open .bar .find{display:none}
     </div>
   </header>
   <main class="wrap">
+    <div class="hidden" id="v2"></div>
     <div id="headline"></div>
     <div class="bar-row" id="barRow">
       <div class="tabs" id="tabs"></div>
@@ -1862,7 +2097,7 @@ function wireOutcomes(root){
 
 function enter(){
   const finder = me.role === 'finder';
-  tab = me.role === 'admin' ? 'board' : (finder ? 'batch' : 'pool');
+  tab = me.role === 'admin' ? 'overview' : (finder ? 'batch' : 'pool');
   document.body.classList.toggle('c-role', me.role === 'closer');
   document.body.classList.toggle('a-role', me.role === 'admin');
   document.body.classList.toggle('f-role', finder);
@@ -2093,7 +2328,8 @@ async function claim(id){
     });
     if(holder){ toast(`${plain(holder)} got to that one first.`); return; }
     toast('Yours. It moved to your leads.');
-    tab = 'mine'; draw();
+    if(tab !== 'pool') tab = 'mine';
+    draw();
   }catch(e){
     // Once someone else holds it, the rules hide it from you — that's a lost race, not an error.
     toast(e.message === 'gone' ? 'That lead was removed.'
@@ -2208,6 +2444,14 @@ function people(){
 
 function draw(){
   if(!me) return;
+  if(tab === 'profile'){ $('v2').classList.add('hidden'); drawBase(); return; }
+  const on = v2On();
+  v2Show(on);
+  if(on){ drawTabs(); v2Render(); if(tab === 'req'){ const r = $('v2ReqCard'); if(r) r.scrollIntoView({ behavior:'smooth', block:'center' }); } return; }
+  drawBase();
+}
+function drawBase(){
+  if(!me) return;
   if(tab === 'profile'){ drawProfileLive(); return; }
   drawHeadline();
   drawTabs();
@@ -2243,6 +2487,10 @@ function usedToday(){
 }
 
 function drawRequest(){
+  if(me && me.role === 'finder' && v2On()){ v2Render(); return; }
+  drawRequestBase();
+}
+function drawRequestBase(){
   const slot = $('reqSlot');
   if(!slot || !me || me.role !== 'finder') return;
   if(!batchReady){ slot.innerHTML = `<div class="card req">${skeleton(1)}</div>`; return; }
@@ -2779,23 +3027,25 @@ function drawHeadlineBase(){
 
 function drawTabs(){
   const defs = me.role === 'admin'
-    ? [['board','Everything',leads.length],['people','People',null],['stale','Needs a look',stale().length],['outcomes','Outcomes',null],['access','States',null],['hours','Hours',null]]
+    ? [['overview','Overview',null],['board','Everything',leads.length],['people','Staff',null],['stale','Needs a look',stale().length],['outcomes','Outcomes',null],['access','States',null],['hours','Hours',null]]
     : me.role === 'closer'
-      ? [['pool','The pile',pool().length],['mine','Claimed by me',mineC().length]]
+      ? [['pool','Pool',pool().length],['mine','My pipeline',null],['fu','Follow-ups',mineC().filter(l => l.status === 'call_back').length],['won','Won',null]]
       : (() => {
           const f = finderSets(), vb = visibleBatch();
-          return [['batch','My batch',vb.filter(b => b.stage === 'batch').length],
-                  ['all','All',f.all.length],['new','On the pile',f.new.length],['picked','Picked up',f.picked.length],['sold','Sold',f.sold.length],
-                  ['dead','Dead',vb.filter(b => b.stage === 'dead').length]];
+          return [['batch','My batch',null],['req','Request data',null],
+                  ['retry','Retry list',vb.filter(b => b.stage === 'batch' && b.tries).length],
+                  ['dead','Dead \u00b7 30 days',null],['all','Sent on',f.all.length]];
         })();
   $('tabs').innerHTML = defs.map(([k,label,n]) =>
     `<button class="tab ${tab===k?'on':''}" data-t="${k}">${label}${n===null?'':`<b>${ready?n:'–'}</b>`}</button>`
   ).join('');
-  $('tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  if(me.role === 'admin') $('tabs').insertAdjacentHTML('beforeend', `<a class="tab" data-t="ledger" href="../ledger/">Ledger</a>`);
+  $('tabs').querySelectorAll('button.tab').forEach(b => b.onclick = () => {
     // Safari keeps focus in a note box when a button is clicked, which would
     // make drawPanel think someone is still typing and skip the redraw.
     if(document.activeElement && document.activeElement.tagName === 'TEXTAREA') document.activeElement.blur();
     tab = b.dataset.t;
+    if(tab === 'retry') v2Filter = 'retry'; else if(tab === 'batch') v2Filter = 'all';
     if(tab === 'outcomes'){ for(const k in ocCounts) delete ocCounts[k]; ocData = null; }   // fresh numbers each visit
     if(tab === 'people') pplCounts = null;
     if(tab === 'add'){ term = ''; $('findInput').value = ''; $('findClear').classList.add('hidden'); }
@@ -2951,6 +3201,12 @@ function renderPanel(){
   }else if(tab === 'stale'){
     list = stale();
     empty = `<div class="empty"><div class="ring"></div><b>Nothing needs a look</b><p>No venue has been sitting untouched for more than ${STALE_DAYS} days.</p></div>`;
+  }else if(tab === 'fu'){
+    list = mineC().filter(l => l.status === 'call_back');
+    empty = `<div class="empty"><div class="ring"></div><b>No follow-ups</b><p>Leads you set a follow-up for show up here.</p></div>`;
+  }else if(tab === 'won'){
+    list = mineC().filter(l => l.status === 'sold');
+    empty = `<div class="empty"><div class="ring"></div><b>No wins yet</b><p>Leads you mark as won show up here.</p></div>`;
   }else if(me.role === 'closer'){
     list = mineC();
     empty = `<div class="empty"><div class="ring"></div><b>Nothing claimed yet</b><p>Open the pile and take the one at the top.</p></div>`;
@@ -3268,7 +3524,7 @@ function openProfile(first){
   profileFirst = !!first;
   profEditing = false;
   tab = 'profile';
-  ['headline','split','barRow','panel'].forEach(id => $(id).classList.add('hidden'));
+  ['v2','headline','split','barRow','panel'].forEach(id => $(id).classList.add('hidden'));
   document.body.classList.add('prof-open');
   $('profileView').classList.remove('hidden');
   renderProfile();
@@ -3277,7 +3533,7 @@ function openProfile(first){
 
 function closeProfile(){
   const finder = me.role === 'finder';
-  tab = finder ? 'batch' : me.role === 'admin' ? 'board' : 'pool';
+  tab = finder ? 'batch' : me.role === 'admin' ? 'overview' : 'pool';
   profileFirst = false;
   document.body.classList.remove('prof-open');
   $('profileView').classList.add('hidden');
@@ -3354,6 +3610,22 @@ function wirePhoto(){
 // The header chip shows your photo once you've added one.
 function paintChip(){
   if(!me) return;
+  const right = $('barRight');
+  if(right && !$('v2Av')){
+    right.insertAdjacentHTML('beforeend', `<button type="button" class="v2-av" id="v2Av" title="My profile"></button>`);
+    $('v2Av').onclick = () => openProfile(false);
+    $('who').insertAdjacentHTML('beforebegin', `<span class="v2-stack-av" id="v2Stack"></span>`);
+  }
+  if($('v2Av')) $('v2Av').textContent = v2initials(me.name) || me.name.slice(0, 2);
+  if(me.role === 'admin'){
+    const on = v2Ov && v2Ov.online ? [...v2Ov.online] : [];
+    $('v2Stack').innerHTML = on.slice(0, 3).map((id, i) => `<span class="${i === 1 ? 'o' : ''}">${esc(v2initials(id))}</span>`).join('') + (on.length > 3 ? `<span class="k">+${on.length - 3}</span>` : '');
+    $('who').innerHTML = `<span class="dot"></span><b>${on.length} online</b>`;
+    return;
+  }
+  $('v2Stack').innerHTML = '';
+  $('who').innerHTML = `<span class="dot"></span><b>${esc(v2first(me.name))} \u00b7 signed in ${v2since(V2_SIGNED)}</b>`;
+  return;
   const pic = profile && profile.photo;
   $('who').innerHTML = (pic ? `<img class="pic" src="${esc(pic)}" alt="">` : `<span class="dot"></span>`)
     + `<b>${esc(chipName())}</b><span class="sep"></span><span class="go-t">Visit profile</span>`;
@@ -3617,6 +3889,456 @@ function railSync(){
   r('rOut').onclick = () => document.getElementById('leave').click();
   new MutationObserver(railSync).observe(document.body, {attributes:true, attributeFilter:['class']});
 })();
+
+/* ══════════════════════════════════════════════════════════════
+   NEW SCREENS (Dec 2026) — laid out like the final Obsidian design.
+   Fieldwork: "My batch".  Second Leg: "Pool".  Admin: "Overview".
+   Every button calls the same functions the old screens used.
+   ══════════════════════════════════════════════════════════════ */
+const V2_SIGNED = Date.now();
+let v2Cur = null;          // fieldwork: the business being called now
+let v2Filter = 'all';      // fieldwork table: all | todo | retry
+let v2Sel = null;          // second leg: the selected pipeline lead
+let v2PoolAll = false, v2PoolState = '';
+let v2ocRange = 'month', v2Side = 'fw', v2Alert = 0;
+let v2Ov = null, v2OvLoading = false, v2OvAt = 0;
+
+const V2I = {
+  plus:'<path d="M12 5v14M5 12h14"/>', retry:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  pipe:'<path d="M4 12h12m-4-5 5 5-5 5M20 4v16"/>', arrow:'<path d="M7 17 17 7M8 7h9v9"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  pin:'<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/>', trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  call:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'
+};
+const v2svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${V2I[k]}</svg>`;
+const v2ico = k => `<span class="v2-ico">${v2svg(k)}</span>`;
+const v2bars = (p, chip, tone) => `<div class="v2-bars ${tone || ''}"><span style="--p:${Math.max(0, Math.min(100, p))}%"></span>${chip ? `<i>${chip}</i>` : ''}</div>`;
+const v2k = v => (v === null || v === undefined) ? '–' : Number(v).toLocaleString();
+const v2first = id => { const n = nameOf(id); return n ? n.split(' ')[0] : (id || ''); };
+const v2initials = id => { const n = nameOf(id) || id || ''; return n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase(); };
+const v2since = t => { const m = Math.round(Math.max(0, Date.now() - t) / 60000); return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm'; };
+const v2month = v => { const t = ms(v); if(!t) return false; const a = new Date(t), b = new Date(); return a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear(); };
+const v2day = v => { const t = ms(v); return t ? istDay(t) === istDay(Date.now()) : false; };
+
+/* which tabs get the new screen */
+function v2On(){
+  if(!me || tab === 'profile') return false;
+  if(me.role === 'finder') return tab === 'batch' || tab === 'retry' || tab === 'req';
+  if(me.role === 'closer') return tab === 'pool';
+  return tab === 'overview';
+}
+
+function v2Show(on){
+  const v = $('v2');
+  v.classList.toggle('hidden', !on);
+  ['headline','split'].forEach(id => $(id).classList.toggle('hidden', on));
+  document.body.classList.toggle('v2-on', on);
+}
+
+/* keep typing safe: don't redraw while someone is typing in the new screen */
+function v2Busy(){
+  const a = document.activeElement;
+  return a && $('v2') && $('v2').contains(a) && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'button'));
+}
+
+function v2Render(){
+  if(!v2On()) return;
+  if(v2Busy()) return;
+  const v = $('v2');
+  if(me.role === 'finder') v.innerHTML = v2Field();
+  else if(me.role === 'closer') v.innerHTML = v2Pool();
+  else v.innerHTML = v2Overview();
+  v2Wire(v);
+}
+
+/* ─────────────────────────── FIELDWORK ─────────────────────────── */
+function v2BatchRows(){
+  const today = visibleBatch().filter(b => b.stage === 'batch' || (b.stage === 'dead' && v2day(b.deadAt)));
+  const sent = mineF().filter(l => l.source === 'ledger' && v2day(l.addedAt));
+  return { today, sent };
+}
+function v2Order(list){
+  return list.slice().sort((a, b) => (a.tries || 0) - (b.tries || 0) || ms(a.lastTryAt) - ms(b.lastTryAt) || (a.n || 0) - (b.n || 0));
+}
+function v2Field(){
+  const shift = new Date().toLocaleDateString('en-GB', { weekday:'long' });
+  const used = Math.min(usedToday(), DAILY_BATCHES);
+  const { today, sent } = v2BatchRows();
+  const todo = v2Order(today.filter(b => b.stage === 'batch'));
+  const retry = todo.filter(b => b.tries);
+  const notCalled = todo.filter(b => !b.tries);
+  const dead = today.filter(b => b.stage === 'dead');
+  const total = today.length + sent.length;
+  const called = sent.length + dead.length + retry.length;
+  if(!todo.some(b => b.id === v2Cur)) v2Cur = (tab === 'retry' ? (retry[0] || todo[0]) : todo[0] || {}).id || null;
+  const cur = todo.find(b => b.id === v2Cur);
+  // the batch's state and niche, from the businesses in it
+  const pick = arr => { const m = {}; arr.forEach(x => { if(x) m[x] = (m[x] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1])[0]; };
+  const st = pick(todo.map(b => b.state)), ni = pick(todo.map(b => b.niche));
+  const stName = st ? (stateInfo[st[0]] ? stateInfo[st[0]].name : prettyId(st[0])) : '';
+  const title = !batchReady ? 'Your batch' : todo.length
+    ? `Batch ${Math.max(used, 1)} <span class="v2-soft">· ${esc(stName)}${ni ? ', ' + esc(nicheName(ni[0])) : ''}</span>`
+    : 'Your batch <span class="v2-soft">· empty</span>';
+  const pct = total ? Math.round(called / total * 100) : 0;
+
+  // request panel (same rules as before)
+  const mine = myStates.filter(id => !goneStates.has(id));
+  if(!mine.includes(pickState)){ pickState = mine[0] || ''; pickNiche = ''; }
+  const open = pickState ? nichesOpen(pickState) : [];
+  if(!open.some(l => l.niche === pickNiche)) pickNiche = open[0] ? open[0].niche : '';
+  const full = used >= DAILY_BATCHES;
+  const req = !mine.length
+    ? `<p class="v2-dim">You haven’t been given a state to call yet. Ask the admin to assign you one.</p>`
+    : `<label class="v2-lab" for="v2State">1 · State</label>
+       <select id="v2State" class="v2-sel">${mine.map(id => `<option value="${esc(id)}" ${id === pickState ? 'selected' : ''}>${esc(stateInfo[id] ? stateInfo[id].name : prettyId(id))}</option>`).join('')}</select>
+       <label class="v2-lab" for="v2Niche">2 · Niche</label>
+       ${!linesLoaded.has(pickState) ? `<div class="v2-sel v2-skel"></div>` : open.length
+         ? `<select id="v2Niche" class="v2-sel">${open.map(l => `<option value="${esc(l.niche)}" ${l.niche === pickNiche ? 'selected' : ''}>${esc(nicheName(l.niche))} (${remainingIn(l).toLocaleString()})</option>`).join('')}</select>`
+         : `<p class="v2-dim">Nothing waiting in this state right now. Ask the admin to upload more.</p>`}
+       ${reqMsg ? `<p class="v2-msg ${reqMsg.kind === 'err' ? 'err' : ''}">${esc(reqMsg.text)}</p>` : ''}
+       <button class="v2-btn ${full || !pickNiche ? 'grey' : 'dk'} wide" id="v2Req" ${requesting || !pickNiche || full ? 'disabled' : ''}>${requesting ? 'Getting your batch…' : `Get ${BATCH_SIZE} businesses`}</button>
+       <p class="v2-tiny">${full ? 'Daily limit reached · resets at midnight (server time)' : `${DAILY_BATCHES - used} of ${DAILY_BATCHES} requests left today`}</p>`;
+
+  const reasons = DEAD_REASONS.map(([k, label]) => `<option value="${k}">Reason: ${esc(label)}</option>`).join('');
+  const now = !batchReady ? `<div class="v2-card v2-now"><div class="v2-skel" style="height:120px"></div></div>`
+    : cur ? `<div class="v2-card v2-now">
+      <div class="v2-now-l">
+        <p class="v2-eyebrow">${cur.tries ? `RETRY · NO ANSWER ×${cur.tries}` : `NOW CALLING · ${called + 1} OF ${total}`}</p>
+        <h2 class="v2-h2">${esc(cur.name)}</h2>
+        <p class="v2-dim">${esc([cur.address, cur.niche ? nicheName(cur.niche) : ''].filter(Boolean).join(' · '))}</p>
+        <div class="v2-row"><a class="v2-btn dk ico" href="${tel(cur.phone)}">${v2svg('call')}${esc(cur.phone)}</a>
+          <a class="v2-btn ico" href="${wa(cur.phone)}" target="_blank" rel="noopener">${ICON.wa}WhatsApp</a></div>
+      </div>
+      <div class="v2-now-r">
+        <textarea id="v2Note" class="v2-note" rows="1" placeholder="Note for the caller (optional), e.g. ask for Mr. Verma after 6 pm"></textarea>
+        <button class="v2-btn ol wide" data-v="pile" data-id="${cur.id}">Send to Second Leg →</button>
+        <button class="v2-btn wide" data-v="retry" data-id="${cur.id}">No answer, retry later</button>
+        <div class="v2-row nowrap"><select id="v2Why" class="v2-sel flex">${reasons}</select>
+          <button class="v2-btn pe" data-v="dead" data-id="${cur.id}">Mark dead</button></div>
+      </div></div>`
+    : `<div class="v2-card v2-now v2-empty"><b>${todo.length ? '' : 'Nothing left to call'}</b><p class="v2-dim">${mine.length ? `Request ${BATCH_SIZE} more businesses on the right.` : 'Once the admin gives you a state, you can request businesses to call.'}</p></div>`;
+
+  // this batch table
+  let rows = [];
+  if(v2Filter === 'all'){
+    rows = rows.concat(todo.map(b => ({ b, k: b.id === v2Cur ? 'now' : b.tries ? 'retry' : 'todo' })));
+    rows = rows.concat(sent.map(l => ({ l, k:'sent' })), dead.map(b => ({ b, k:'dead' })));
+  }else if(v2Filter === 'todo') rows = notCalled.map(b => ({ b, k: b.id === v2Cur ? 'now' : 'todo' }));
+  else rows = retry.map(b => ({ b, k: b.id === v2Cur ? 'now' : 'retry' }));
+  if(term){
+    const t = term.toLowerCase(), d = digits(term);
+    rows = rows.filter(r => { const n = r.b ? r.b.name : r.l.venue, p = r.b ? (r.b.phoneDigits || digits(r.b.phone)) : r.l.phoneDigits;
+      return (n || '').toLowerCase().includes(t) || (d && (p || '').includes(d)); });
+  }
+  const PILL = { now:'<span class="v2-st dk">Calling now</span>', todo:'<span class="v2-st">Not called</span>', sent:'<span class="v2-st ol">Sent to Second Leg</span>' };
+  const tr = rows.map(r => {
+    if(r.l) return `<tr><td class="v2-n">—</td><td><b>${esc(r.l.venue)}</b><small>${esc(r.l.address || '')}</small></td><td class="mono">${esc(r.l.phone)}</td><td>${PILL.sent}</td></tr>`;
+    const b = r.b, why = (DEAD_REASONS.find(x => x[0] === b.deadReason) || [])[1];
+    const pill = r.k === 'retry' ? `<span class="v2-st dash">No answer · retry${b.tries > 1 ? ' ×' + b.tries : ''}</span>`
+      : r.k === 'dead' ? `<span class="v2-st pe">Dead${why ? ' · ' + esc(why.toLowerCase()) : ''}</span>${v2day(b.deadAt) ? ` <button class="v2-link" data-v="undo" data-id="${b.id}">Undo</button>` : ''}`
+      : PILL[r.k];
+    return `<tr class="${r.k === 'dead' ? '' : 'pick'} ${r.k === 'now' ? 'on' : ''}" ${r.k === 'dead' ? '' : `data-v="cur" data-id="${b.id}"`}>
+      <td class="v2-n">${b.n || ''}</td><td><b>${esc(b.name)}</b><small>${esc(b.address || '')}</small></td><td class="mono">${esc(b.phone)}</td><td>${pill}</td></tr>`;
+  }).join('');
+  const fp = (k, label) => `<button class="v2-fp ${v2Filter === k ? 'on' : ''}" data-v="flt" data-k="${k}">${label}</button>`;
+
+  return `
+  <div class="v2-head">
+    <div><h1 class="v2-h1">${title}</h1>
+      <p class="v2-sub">${esc(shift)} shift · ${String(WORK_START).padStart(2, '0')}:00–${WORK_END}:00 · signed in ${v2since(V2_SIGNED)}</p></div>
+    <div class="v2-acts"><span class="v2-chip ${full ? 'pe' : ''}">Requests today: ${used} of ${DAILY_BATCHES} used</span>
+      <button class="v2-btn dk ico" data-v="tab" data-k="retry">${v2svg('retry')}Open retry list</button></div>
+  </div>
+  <div class="v2-g2">
+    <div class="v2-hero tall">
+      <small>Called in this batch</small>
+      <div class="v2-big">${v2k(called)}<em>/ ${v2k(total)}</em></div>
+      ${v2bars(pct, `${todo.length} left`)}
+      <div class="v2-stats"><span>${sent.length} sent on</span><span>${retry.length} retry</span><span>${dead.length} dead</span></div>
+    </div>
+    <div class="v2-card" id="v2ReqCard"><div class="v2-cap">${v2ico('plus')}<h3>Request more data</h3></div>${req}</div>
+  </div>
+  ${now}
+  <div class="v2-card">
+    <div class="v2-cap">${v2ico('db')}<h3>${tab === 'retry' ? 'Retry list' : 'This batch'}</h3>
+      <div class="v2-fps">${fp('all', `All ${total}`)}${fp('todo', `Not called ${notCalled.length}`)}${fp('retry', `Retry ${retry.length}`)}</div></div>
+    <div class="v2-scroll">${rows.length ? `<table class="v2-t"><thead><tr><th style="width:56px">#</th><th>Business</th><th>Phone</th><th>Status</th></tr></thead><tbody>${tr}</tbody></table>`
+      : `<p class="v2-dim v2-pad">${term ? 'No business here with that name or number.' : v2Filter === 'retry' ? 'No retries. Businesses you mark “No answer” show up here.' : 'Your batch is empty.'}</p>`}</div>
+  </div>`;
+}
+
+/* ─────────────────────────── SECOND LEG ─────────────────────────── */
+const V2_STAGES = [
+  ['claimed', 'Claimed', l => l.status === 'claimed' || l.status === 'no_answer'],
+  ['call_back', 'Talking', l => l.status === 'call_back'],
+  ['interested', 'Proposal sent', l => l.status === 'interested'],
+  ['sold', 'Won', l => l.status === 'sold']
+];
+const V2_NEXT = { claimed:['call_back', 'Move to Talking'], no_answer:['call_back', 'Move to Talking'], call_back:['interested', 'Move to Proposal sent'], interested:['sold', 'Mark as won'] };
+const v2note = l => { const t = (l.thread || []).find(m => m.role === 'finder') || (l.thread || [])[0]; return t ? t.text : ''; };
+const v2overdue = l => l.status === 'call_back' && Date.now() - ms(l.updatedAt) > 86400000;
+
+function v2Pool(){
+  const mine = mineC();
+  const won = mine.filter(l => l.status === 'sold' && v2month(l.updatedAt));
+  const inPipe = mine.filter(l => ['claimed', 'no_answer', 'call_back', 'interested'].includes(l.status));
+  const proposals = mine.filter(l => l.status === 'interested').length;
+  const fu = mine.filter(l => l.status === 'call_back').sort((a, b) => ms(a.updatedAt) - ms(b.updatedAt));
+  const late = fu[0] && v2overdue(fu[0]) ? fu[0] : null;
+  const lateDays = late ? Math.floor((Date.now() - ms(late.updatedAt)) / 86400000) : 0;
+  const pct = (won.length + inPipe.length) ? Math.round(won.length / (won.length + inPipe.length) * 100) : 0;
+
+  let list = pool().slice().sort((a, b) => ms(b.addedAt) - ms(a.addedAt));
+  const statesHere = [...new Set(list.map(l => l.state).filter(Boolean))];
+  if(v2PoolState) list = list.filter(l => l.state === v2PoolState);
+  if(term){ const t = term.toLowerCase(), d = digits(term); list = list.filter(l => (l.venue || '').toLowerCase().includes(t) || (d && (l.phoneDigits || '').includes(d))); }
+  const shown = v2PoolAll ? list : list.slice(0, 3);
+  const poolHtml = !ready ? `<div class="v2-skel" style="height:220px"></div>` : shown.length ? shown.map(l => `
+    <div class="v2-pc"><div class="v2-pc-h"><b>${esc(l.venue)}</b><small>${esc(ago(l.addedAt).replace(' ago', ''))}</small></div>
+      <small class="v2-dim">${esc([l.address, l.addedByName ? 'from ' + v2first(l.addedByName) : ''].filter(Boolean).join(' · '))}</small>
+      ${v2note(l) ? `<p class="v2-q">“${esc(v2note(l))}”</p>` : ''}
+      <button class="v2-btn dk wide" data-v="claim" data-id="${l.id}">Claim</button></div>`).join('')
+    : `<p class="v2-dim v2-pad">${term || v2PoolState ? 'Nothing matches.' : 'Nothing waiting. New leads appear here the moment fieldwork sends them.'}</p>`;
+
+  if(!inPipe.concat(mine.filter(l => l.status === 'sold')).some(l => l.id === v2Sel)) v2Sel = (inPipe[0] || {}).id || null;
+  const cols = V2_STAGES.map(([k, label, f]) => {
+    const items = mine.filter(f).sort((a, b) => ms(b.updatedAt) - ms(a.updatedAt)).slice(0, k === 'sold' ? 6 : 20);
+    return `<div class="v2-col ${k === 'sold' ? 'won' : ''}"><div class="v2-col-h"><b>${label}</b><small>${mine.filter(f).length}</small></div>
+      ${items.map(l => `<button class="v2-kc ${l.id === v2Sel ? 'on' : ''}" data-v="sel" data-id="${l.id}"><b>${esc(l.venue)}</b><small>${esc(l.address || '')}</small>
+        ${v2overdue(l) ? '<em class="late">Follow-up overdue</em>' : l.status === 'interested' ? `<em>Sent ${esc(ago(l.updatedAt))}</em>` : l.status === 'sold' ? '<span class="v2-st ol sm">Won</span>' : l.status === 'no_answer' ? `<em>No answer ×${l.tries || 1}</em>` : ''}</button>`).join('')}
+    </div>`;
+  }).join('');
+
+  const s = mine.find(l => l.id === v2Sel);
+  const next = s && V2_NEXT[s.status];
+  const thread = s ? (s.thread || []) : [];
+  const sel = s ? `<div class="v2-card v2-sel-card">
+      <div class="v2-sel-l">
+        <p class="v2-eyebrow">SELECTED · CLAIMED ${esc(ago(s.claimedAt).toUpperCase())}</p>
+        <h2 class="v2-h2">${esc(s.venue)}</h2>
+        <p class="v2-dim">${esc([s.address, s.addedByName ? 'found by ' + v2first(s.addedByName) : ''].filter(Boolean).join(' · '))}</p>
+        ${thread.length ? `<div class="v2-fn">${thread.slice(-3).map(m => `<small>${m.role === 'finder' ? 'Fieldwork note' : esc(v2first(m.author))}</small><p>“${esc(m.text)}”</p>`).join('')}</div>` : ''}
+        <div class="v2-say"><input id="v2Say" class="v2-in" placeholder="Add a note for this lead…"><button class="v2-btn" data-v="say" data-id="${s.id}">Save note</button></div>
+      </div>
+      <div class="v2-sel-r">
+        <a class="v2-btn dk ico wide" href="${tel(s.phone)}">${v2svg('call')}Call ${esc(s.phone)}</a>
+        ${next ? `<button class="v2-btn ol wide" data-v="out" data-k="${next[0]}" data-id="${s.id}">${next[1]}</button>` : ''}
+        ${s.status !== 'sold' ? `<div class="v2-row"><button class="v2-btn flex" data-v="out" data-k="call_back" data-id="${s.id}">Set follow-up reminder</button>
+          <button class="v2-btn flex" data-v="out" data-k="no_answer" data-id="${s.id}">No answer</button></div>
+        <div class="v2-row"><a class="v2-btn flex ico" href="${wa(s.phone)}" target="_blank" rel="noopener">${ICON.wa}WhatsApp</a>
+          <button class="v2-btn flex" data-v="out" data-k="declined" data-id="${s.id}">Not interested</button></div>
+        <button class="v2-btn pe wide" data-v="rel" data-id="${s.id}">Release back to pool</button>` : `<p class="v2-dim">Won ${esc(ago(s.updatedAt))}. Nice work.</p>`}
+      </div></div>`
+    : `<div class="v2-card v2-empty"><b>Nothing selected</b><p class="v2-dim">Claim a lead from the pool, then pick it in your pipeline.</p></div>`;
+
+  return `
+  <div class="v2-head">
+    <div><h1 class="v2-h1">${v2k(pool().length)} warm lead${pool().length === 1 ? '' : 's'} <span class="v2-soft">waiting</span></h1>
+      <p class="v2-sub">Second Leg · claim from the pool, close in your pipeline</p></div>
+    <div class="v2-acts"><select id="v2PState" class="v2-sel pill"><option value="">All states</option>${statesHere.map(id => `<option value="${esc(id)}" ${id === v2PoolState ? 'selected' : ''}>${esc(prettyId(id))}</option>`).join('')}</select></div>
+  </div>
+  <div class="v2-g3">
+    <div class="v2-hero wide">
+      <div><small>Won this month</small><div class="v2-big">${String(won.length).padStart(2, '0')}</div>
+        <small>${inPipe.length} in pipeline · ${proposals} proposal${proposals === 1 ? '' : 's'} out</small></div>
+      <div class="v2-hero-r"><small>Pipeline progress</small>${v2bars(pct, pct + '%')}</div>
+    </div>
+    <div class="v2-card dark"><div class="v2-cap2"><small>Follow-ups due</small><button class="v2-go w" data-v="tab" data-k="fu" aria-label="Open follow-ups">${v2svg('arrow')}</button></div>
+      <div class="v2-mid">${String(fu.length).padStart(2, '0')}</div>
+      <small>${late ? `${esc(late.venue)} is ${lateDays} day${lateDays === 1 ? '' : 's'} overdue` : fu.length ? 'All on time' : 'Nothing due'}</small></div>
+  </div>
+  <div class="v2-gp">
+    <div class="v2-card"><div class="v2-cap">${v2ico('grid')}<h3>Open pool</h3><small class="v2-dim">Newest first</small></div>
+      <div class="v2-pool">${poolHtml}</div>
+      ${list.length > 3 ? `<button class="v2-link c" data-v="more">${v2PoolAll ? 'Show fewer' : `Show ${list.length - 3} more →`}</button>` : ''}</div>
+    <div class="v2-stack">
+      <div class="v2-card"><div class="v2-cap">${v2ico('pipe')}<h3>My pipeline</h3></div><div class="v2-board">${cols}</div></div>
+      ${sel}
+    </div>
+  </div>`;
+}
+
+/* ─────────────────────────── ADMIN OVERVIEW ─────────────────────────── */
+async function v2LoadOv(){
+  if(v2OvLoading) return;
+  v2OvLoading = true;
+  const o = { lines:null, today:null, hours:null, online:0, grave:null };
+  try{
+    const snap = await FB.getDocs(FB.collection(db, 'lines'));
+    o.lines = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+  }catch(e){ console.error('ov lines', e); o.lines = { error:true }; }
+  try{
+    const d = new Date(); const from = new Date(d.getFullYear(), d.getMonth(), 1);
+    const t0 = new Date(); t0.setHours(0,0,0,0);
+    const snap = await FB.getDocs(FB.query(FB.collection(db, 'sessions'), FB.where('start', '>=', from)));
+    const per = {}, today = new Set(), on = new Set();
+    snap.docs.forEach(x => {
+      const s = x.data(), a = ms(s.start), b = ms(s.last) - (s.idle || 0) * 1000, id = String(s.emp || '').toUpperCase();
+      if(!id || !a) return;
+      if(a >= t0.getTime()) today.add(id);
+      if(Date.now() - ms(s.last) < 5 * 60000) on.add(id);
+      if(b > a) per[id] = (per[id] || 0) + (b - a);
+    });
+    o.today = today; o.online = on;
+    o.hours = Object.entries(per).map(([emp, t]) => ({ emp, h: t / 3600000 })).sort((x, y) => y.h - x.h);
+  }catch(e){ console.error('ov sessions', e); o.hours = { error:true }; }
+  try{
+    o.grave = (await FB.getCountFromServer(FB.query(FB.collection(db, 'biz'), FB.where('stage', '==', 'graveyard')))).data().count;
+  }catch(e){ console.error('ov graveyard', e); }
+  v2Ov = o; v2OvLoading = false; v2OvAt = Date.now();
+  paintChip();
+  if(v2On()) v2Render();
+}
+
+function v2Overview(){
+  if(!v2Ov || Date.now() - v2OvAt > 60000) v2LoadOv();
+  const o = v2Ov || {};
+  const date = new Date().toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' }).replace(',', '');
+  const lines = Array.isArray(o.lines) ? o.lines : [];
+  const byState = {};
+  lines.forEach(l => { const s = byState[l.state] || (byState[l.state] = { total:0, left:0 }); s.total += l.total || 0; s.left += remainingIn(l); });
+  const sum = Object.values(byState).reduce((a, s) => ({ total:a.total + s.total, left:a.left + s.left }), { total:0, left:0 });
+  const out = sum.total - sum.left, pct = sum.total ? Math.round(out / sum.total * 100) : 0;
+  const sName = id => { const s = allStates.find(x => x.id === id); return s ? s.name : prettyId(id); };
+
+  const fwAll = fieldworkerIds();
+  const fwOn = o.today ? [...o.today].filter(x => x.startsWith('FW')).length : null;
+  const fwTot = Math.max(fwAll.length, fwOn || 0, 1);
+  const waiting = pool().length;
+  const claimedToday = leads.filter(l => l.status !== 'new' && v2day(l.claimedAt)).length;
+  const wonMonth = leads.filter(l => l.status === 'sold' && v2month(l.updatedAt)).length;
+  const sentToday = leads.filter(l => v2day(l.addedAt)).length;
+
+  // activity chart
+  const days = [];
+  for(let i = 6; i >= 0; i--){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - i); days.push({ a:d.getTime(), b:d.getTime() + 86400000, label:d.toLocaleDateString('en-GB', { weekday:'short' }), n:0, today:i === 0 }); }
+  const put = t => { const d = days.find(x => t >= x.a && t < x.b); if(d) d.n++; };
+  if(v2Side === 'fw') leads.forEach(l => put(ms(l.addedAt)));
+  else leads.forEach(l => (l.log || []).forEach(e => { if(e && e.act && e.act !== 'released') put(e.at); }));
+  const max = Math.max(1, ...days.map(d => d.n));
+  const top = days.reduce((a, d) => d.n > a.n ? d : a, days[0]);
+  const wk = days.reduce((a, d) => a + d.n, 0);
+
+  // alerts
+  const alerts = [];
+  if(o.grave) alerts.push({ ic:'trash', t:'Dead leads ready to reuse', s:'Marked dead by fieldwork · all states', n:o.grave, foot:'Open the Ledger to put them back in line.', go:'../ledger/#/dead', ext:true });
+  const st = stale();
+  if(st.length) alerts.push({ ic:'clock', t:'Leads sitting untouched', s:`No change for ${STALE_DAYS}+ days`, n:st.length, foot:'Nudge the caller or release them to the pile.', go:'stale' });
+  const cb = leads.filter(l => v2overdue(l));
+  if(cb.length) alerts.push({ ic:'call', t:'Follow-ups overdue', s:'Call backs older than a day', n:cb.length, foot:'Second Leg owes these a call.', go:'board' });
+  if(v2Alert >= alerts.length) v2Alert = 0;
+  const al = alerts[v2Alert];
+
+  // states table
+  const sentBy = {}; leads.forEach(l => { if(l.state) sentBy[l.state] = (sentBy[l.state] || 0) + 1; });
+  const ids = Object.keys(byState).sort((a, b) => sName(a).localeCompare(sName(b)));
+  const rows = ids.map(id => { const s = byState[id], left = s.total ? Math.round(s.left / s.total * 100) : 0;
+    return `<tr><td>${esc(sName(id))}</td><td class="r">${v2k(s.total)}</td><td class="r">${v2k(s.total - s.left)}</td><td class="r">${v2k(sentBy[id] || 0)}</td>
+      <td><div class="v2-track"><div><i class="${left < 20 ? 'low' : ''}" style="width:${left}%"></i></div>${left}%</div></td></tr>`; }).join('');
+  const sentAll = Object.values(sentBy).reduce((a, n) => a + n, 0);
+
+  // outcomes
+  const inRange = l => v2ocRange === 'all' ? true : v2ocRange === 'week' ? Date.now() - ms(l.updatedAt) < 7 * 86400000 : v2month(l.updatedAt);
+  const L = leads.filter(inRange);
+  const cnt = s => L.filter(l => s.includes(l.status)).length;
+  const parts = [['Sold', cnt(['sold']), '#151515'], ['Interested', cnt(['interested']), '#A3A796'], ['Call back', cnt(['call_back']), '#2F6BFF'],
+                 ['Not interested', cnt(['declined']), '#E0662F'], ['No answer / calling', cnt(['no_answer', 'claimed']), '#E2E3E6']];
+  const tot = parts.reduce((a, p) => a + p[1], 0);
+  let acc = 0;
+  const grad = tot ? parts.map(p => { const a = acc; acc += p[1] / tot * 100; return `${p[2]} ${a}% ${acc}%`; }).join(',') : '#E2E3E6 0 100%';
+  const lead = tot ? Math.round(parts[0][1] / tot * 100) : 0;
+
+  let hours = `<p class="v2-dim">Loading…</p>`;
+  if(o.hours && o.hours.error) hours = `<p class="v2-dim">Hours couldn’t load.</p>`;
+  else if(Array.isArray(o.hours)) hours = o.hours.length ? (() => { const mx = Math.max(...o.hours.map(r => r.h), 1), avg = o.hours.reduce((a, r) => a + r.h, 0) / o.hours.length;
+    return o.hours.slice(0, 6).map(r => `<div class="v2-hr"><span>${esc(v2first(r.emp))}</span><div><i class="${r.h < avg * .7 ? 'low' : ''}" style="width:${Math.round(r.h / mx * 100)}%"></i></div><b>${Math.round(r.h)}h</b></div>`).join(''); })()
+    : `<p class="v2-dim">No hours logged this month yet.</p>`;
+  const segs = Array.from({ length: fwTot }, (_, i) => `<i class="${fwOn !== null && i < fwOn ? 'on' : ''}"></i>`).join('');
+  const month = new Date().toLocaleDateString('en-GB', { month:'long' });
+
+  return `
+  <div class="v2-head">
+    <div><h1 class="v2-h1">Overview</h1><p class="v2-sub">Ledger and Relay, at a glance · ${esc(date)}</p></div>
+    <div class="v2-acts"><label class="v2-search">${v2svg('search')}<input id="v2Find" placeholder="Search businesses, phone…" value="${esc(term)}"></label>
+      <select id="v2Range" class="v2-sel pill"><option value="month" ${v2ocRange === 'month' ? 'selected' : ''}>This month</option><option value="week" ${v2ocRange === 'week' ? 'selected' : ''}>This week</option><option value="all" ${v2ocRange === 'all' ? 'selected' : ''}>All time</option></select>
+      <a class="v2-btn dk" href="../ledger/#/states">Upload batch</a></div>
+  </div>
+  <div class="v2-g3b">
+    <div class="v2-hero"><span class="v2-glass"></span><span class="v2-glass b"></span>
+      <small>Leads in the Ledger</small>
+      <div class="v2-big">${o.lines ? v2k(sum.total) : '–'}<em>businesses</em></div>
+      <small>${o.lines && !o.lines.error ? `${v2k(out)} handed out to fieldwork · ${v2k(sum.left)} left` : o.lines ? 'Couldn’t load the Ledger numbers.' : 'Loading…'}</small>
+      ${v2bars(pct, pct + '%')}</div>
+    <div class="v2-card"><div class="v2-cap2"><small>Fieldworkers active</small><button class="v2-go" data-v="tab" data-k="people" aria-label="People">${v2svg('arrow')}</button></div>
+      <div class="v2-mid">${fwOn === null ? '–' : String(fwOn).padStart(2, '0')}<em>/${String(fwTot).padStart(2, '0')}</em></div>
+      <small class="v2-dim">${sentToday} sent to Second Leg today</small>
+      <div class="v2-segs">${segs}</div></div>
+    <div class="v2-card dark"><div class="v2-cap2"><small>Waiting in Second Leg</small><button class="v2-go w" data-v="tab" data-k="board" aria-label="Everything">${v2svg('arrow')}</button></div>
+      <div class="v2-mid">${v2k(waiting)}</div>
+      <small>${claimedToday} claimed today · ${wonMonth} won this month</small>
+      <span class="v2-chip">${leads.filter(l => l.status === 'call_back').length} call backs open</span></div>
+  </div>
+  <div class="v2-g21">
+    <div class="v2-card"><div class="v2-cap">${v2ico('chart')}<h3>Call activity</h3>
+      <div class="v2-fps"><button class="v2-fp ${v2Side === 'fw' ? 'on' : ''}" data-v="side" data-k="fw">Fieldwork</button><button class="v2-fp ${v2Side === 'sl' ? 'on' : ''}" data-v="side" data-k="sl">Second Leg</button></div></div>
+      <div class="v2-num">${v2k(wk)} <small>${v2Side === 'fw' ? 'sent to Second Leg this week' : 'calls logged this week'}</small></div>
+      <div class="v2-chart">${days.map(d => `<div class="${d === top && d.n ? 'top' : ''} ${d.today ? 'today' : ''}">${d === top && d.n ? `<em>${d.n} · ${esc(d.label)}</em>` : ''}<i style="height:${Math.max(8, Math.round(d.n / max * 100))}%"></i><span>${esc(d.label)}</span></div>`).join('')}</div></div>
+    <div class="v2-card"><div class="v2-cap">${v2ico('clock')}<h3>Needs your attention</h3><small class="v2-dim">${alerts.length ? `${v2Alert + 1} of ${alerts.length}` : ''}</small></div>
+      ${al ? `<div class="v2-alert"><div class="v2-alert-h"><span class="v2-ico bl">${v2svg(al.ic)}</span><div><b>${al.t}</b><small>${al.s}</small></div></div>
+        <div class="v2-mid">${v2k(al.n)}</div><small class="v2-dim">${al.foot}</small></div>
+        <div class="v2-row"><${al.ext ? `a href="${al.go}"` : `button data-v="tab" data-k="${al.go}"`} class="v2-btn dk flex">Review</${al.ext ? 'a' : 'button'}><button class="v2-btn flex" data-v="later">Later</button></div>
+        ${alerts.length > 1 ? `<button class="v2-link c" data-v="later">View all ${alerts.length} alerts →</button>` : ''}`
+      : `<div class="v2-alert"><b>All clear</b><small class="v2-dim">Nothing needs you right now.</small></div>`}</div>
+  </div>
+  <div class="v2-g21">
+    <div class="v2-card"><div class="v2-cap">${v2ico('pin')}<h3>Leads by state</h3><a class="v2-btn sm" href="../ledger/#/states">Open Ledger →</a></div>
+      <div class="v2-scroll">${Array.isArray(o.lines) ? (rows ? `<table class="v2-t"><thead><tr><th>State</th><th class="r">Uploaded</th><th class="r">Handed out</th><th class="r">Sent on</th><th style="width:32%">Left</th></tr></thead><tbody>${rows}</tbody>
+        <tfoot><tr><td>Total</td><td class="r">${v2k(sum.total)}</td><td class="r">${v2k(out)}</td><td class="r">${v2k(sentAll)}</td><td>${sum.total ? Math.round(sum.left / sum.total * 100) : 0}% left</td></tr></tfoot></table>` : `<p class="v2-dim v2-pad">No states in the Ledger yet.</p>`)
+        : `<p class="v2-dim v2-pad">${o.lines ? 'Couldn’t load the Ledger numbers.' : 'Loading…'}</p>`}</div></div>
+    <div class="v2-card"><div class="v2-cap">${v2ico('pie')}<h3>Call outcomes</h3><small class="v2-dim">${{ month:'This month', week:'This week', all:'All time' }[v2ocRange]}</small></div>
+      <div class="v2-donut-wrap"><div class="v2-donut" style="background:conic-gradient(${grad})"><span>${lead}%<small>sold</small></span></div>
+        <div class="v2-legend">${parts.map(p => `<div><i style="background:${p[2]}"></i><span>${p[0]}</span><b>${tot ? Math.round(p[1] / tot * 100) : 0}%</b></div>`).join('')}</div></div>
+      <div class="v2-sepl"></div><small class="v2-dim">Login hours · ${esc(month)} (only you see this)</small>
+      <div class="v2-hrs">${hours}</div></div>
+  </div>`;
+}
+
+/* ─────────────────────────── BUTTONS ─────────────────────────── */
+function v2Wire(root){
+  const on = (id, ev, fn) => { const el = root.querySelector('#' + id); if(el) el[ev] = fn; };
+  on('v2State', 'onchange', e => { pickState = e.target.value; pickNiche = ''; reqMsg = null; v2Render(); });
+  on('v2Niche', 'onchange', e => { pickNiche = e.target.value; reqMsg = null; v2Render(); });
+  on('v2Req', 'onclick', () => { requestBatch(); setTimeout(v2Render, 50); });
+  on('v2PState', 'onchange', e => { v2PoolState = e.target.value; v2Render(); });
+  on('v2Range', 'onchange', e => { v2ocRange = e.target.value; v2Render(); });
+  on('v2Find', 'onkeydown', e => { if(e.key === 'Enter'){ term = e.target.value.trim(); $('findInput').value = term; $('findClear').classList.toggle('hidden', !term); tab = 'board'; draw(); } });
+  root.querySelectorAll('[data-v]').forEach(el => el.addEventListener('click', ev => {
+    const v = el.dataset.v, id = el.dataset.id, k = el.dataset.k;
+    if(el.tagName === 'A') return;
+    ev.preventDefault();
+    if(v === 'cur'){ v2Cur = id; v2Render(); const n = $('v2Note'); if(n) n.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+    if(v === 'flt'){ v2Filter = k; v2Render(); return; }
+    if(v === 'tab'){ tab = k; if(k === 'retry') v2Filter = 'retry'; draw(); window.scrollTo({ top:0, behavior:'smooth' }); return; }
+    if(v === 'pile'){ const n = $('v2Note'); const note = n ? n.value : ''; if(n) n.blur(); sendToPile(id, note); return; }
+    if(v === 'retry'){ markRetry(id); return; }
+    if(v === 'dead'){ const w = $('v2Why'); markDead(id, w ? w.value : null); return; }
+    if(v === 'undo'){ undoDead(id); return; }
+    if(v === 'claim'){ v2Sel = id; claim(id); return; }
+    if(v === 'sel'){ v2Sel = id; v2Render(); return; }
+    if(v === 'out'){ setOutcome(id, k); return; }
+    if(v === 'rel'){ release(id); return; }
+    if(v === 'say'){ const i = $('v2Say'); const t = i ? i.value.trim() : ''; if(!t) return; i.value = ''; i.blur(); post(id, t); return; }
+    if(v === 'more'){ v2PoolAll = !v2PoolAll; v2Render(); return; }
+    if(v === 'side'){ v2Side = k; v2Render(); return; }
+    if(v === 'later'){ v2Alert++; v2Render(); return; }
+  }));
+}
+
+setInterval(() => { if(me){ paintChip(); } }, 60000);
 </script>
 </body>
 </html>
