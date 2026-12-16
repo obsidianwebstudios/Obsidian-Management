@@ -392,7 +392,7 @@
 
 
 /* ═══════════ FINAL LAYOUT (matches the Obsidian CRM design) ═══════════ */
-#app:not(.hidden){display:grid;grid-template-columns:84px minmax(0,1fr);min-height:100vh}
+#app:not(.hidden){display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
 #app > .appbar{grid-column:2;grid-row:1}
 #app > .wrap{grid-column:2;grid-row:2}
 .rail{grid-column:1;grid-row:1 / span 2;position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 0 28px;box-sizing:border-box;z-index:61}
@@ -410,7 +410,7 @@
 .nav{margin-left:0}
 .nav a{height:44px;gap:8px}
 .nav a svg{width:16px;height:16px;flex:none}
-.wrap{max-width:1240px;margin:0;padding:8px 32px 60px 4px}
+.wrap{max-width:none;margin:0;padding:8px 32px 60px 4px}
 .appbar{background:rgba(236,237,239,.82)}
 #signOut{height:44px}
 @media (max-width:760px){
@@ -425,6 +425,89 @@
   .nav a.on{background:#818576;border-color:#818576;color:#151515}
   .wrap{padding-bottom:110px}
 }
+.crumbs:has(> .crumb-now:only-child){display:none}
+@media (max-width:760px){ .wrap{padding:8px 14px 110px} }
+
+/* ── Overview, laid out like the final design ── */
+.ov-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 0 18px}
+.ov-h1{font-size:46px;font-weight:300;letter-spacing:-.035em;line-height:1.05;margin:0}
+.ov-sub{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.ov-actions{display:flex;gap:10px;flex-wrap:wrap}
+.ov-pill{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 20px;border-radius:999px;background:#fff;border:1px solid #fff;color:#151515;font:500 14px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
+.ov-pill:hover{background:#FAFAFA}
+.ov-pill.dk{background:#151515;border-color:#151515;color:#fff}
+.ov-pill.dk:hover{background:#2a2a2a}
+.ov-pill.sm{height:36px;padding:0 16px;font-size:13px;border-color:var(--line)}
+.ov-r1{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.ov-r2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.ov-card{background:#F5F5F6;border:1px solid #fff;border-radius:28px;box-shadow:0 6px 24px rgba(0,0,0,.05);padding:22px;min-width:0;display:flex;flex-direction:column}
+.ov-dark{background:#151515;border-color:#151515;color:#fff}
+.ov-hero{position:relative;overflow:hidden;background:#818576;border-radius:28px;padding:24px;color:#151515;box-shadow:0 14px 34px rgba(60,62,50,.25);display:flex;flex-direction:column;gap:4px;min-height:198px}
+.ov-hero > *:not(.ov-glass){position:relative;z-index:1}
+.ov-glass{position:absolute;right:46px;top:24px;width:112px;height:80px;border-radius:16px;border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);transform:rotate(-8deg)}
+.ov-glass.b{right:24px;top:16px;transform:rotate(4deg);background:rgba(255,255,255,.08)}
+.ov-big{font-size:60px;font-weight:300;letter-spacing:-.04em;line-height:1.05}
+.ov-big em,.ov-mid em{font-style:normal;font-size:15px;letter-spacing:0;margin-left:8px;opacity:.85}
+.ov-mid em{font-size:20px;margin-left:2px;opacity:.6}
+.ov-mid{font-size:46px;font-weight:300;letter-spacing:-.035em;line-height:1.1;margin:8px 0 2px}
+.ov-cap{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.ov-card small,.ov-hero small{font-size:13px}
+.ov-dim{color:var(--muted);font-size:12.5px}
+.ov-dark .ov-dim{color:#B8BAB0}
+.ov-go{width:34px;height:34px;border-radius:50%;background:#E7E8EA;display:flex;align-items:center;justify-content:center;color:#151515;flex:none}
+.ov-go.w{background:#fff}
+.ov-go svg,.ov-ico svg{width:16px;height:16px}
+.ov-segs{display:flex;gap:8px;margin-top:auto;padding-top:16px}
+.ov-segs i{flex:1;height:5px;border-radius:3px;background:#E1E2E5}
+.ov-segs i.on{background:#151515}
+.ov-chip{display:inline-flex;align-self:flex-start;background:#E2E4DA;color:#3A3D31;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;margin-top:auto}
+.ov-dark .ov-chip{background:#E2E4DA;color:#3A3D31}
+.ov-dark small{opacity:.9}
+.ov-bars{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:14px}
+.ov-bars span{flex:1;height:22px;background:repeating-linear-gradient(90deg,#151515 0 2px,transparent 2px 6px);-webkit-mask:linear-gradient(90deg,#000 var(--p),rgba(0,0,0,.28) var(--p));mask:linear-gradient(90deg,#000 var(--p),rgba(0,0,0,.28) var(--p))}
+.ov-bars i{font-style:normal;background:#151515;color:#E4E6DD;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600}
+.ov-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ov-head h2{margin:0;font-size:17px;font-weight:500;flex:1}
+.ov-ico{width:34px;height:34px;border-radius:50%;background:#E7E8EA;display:inline-flex;align-items:center;justify-content:center;color:#151515;flex:none}
+.ov-tag{display:inline-flex;align-items:center;height:34px;padding:0 15px;border-radius:999px;background:#fff;font-size:13px;font-weight:500}
+.ov-tag.dk{background:#151515;color:#fff}
+.ov-num{font-size:34px;font-weight:300;letter-spacing:-.03em;margin:4px 0 6px}
+.ov-num small{font-size:13px;letter-spacing:0;color:var(--muted)}
+.ov-chart{display:flex;align-items:flex-end;gap:12px;height:190px;padding-top:28px}
+.ov-chart div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;gap:8px}
+.ov-chart i{display:block;width:100%;border-radius:10px;background:#E1E2E5;flex:none}
+.ov-chart .top i{background:repeating-linear-gradient(135deg,#151515 0 2px,#C9CACD 2px 7px)}
+.ov-chart .today:not(.top) i{background:repeating-linear-gradient(135deg,#9FB6F0 0 1.5px,#E8EEFC 1.5px 7px)}
+.ov-chart span{font-size:12px;color:var(--muted)}
+.ov-chart em{position:absolute;top:-26px;font-style:normal;background:#818576;color:#151515;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.ov-alert{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+.ov-alert-h{display:flex;gap:10px;align-items:flex-start}
+.ov-alert-h .ov-ico{width:32px;height:32px;background:#EEF2FE;color:#2F6BFF}
+.ov-alert-h b{display:block;font-size:14px;font-weight:600}
+.ov-alert-h small{font-size:12px;color:var(--muted)}
+.ov-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ov-two .ov-pill{width:100%;border-color:var(--line)}
+.ov-two .ov-pill.dk{border-color:#151515}
+.ov-donut-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.ov-donut{width:122px;height:122px;border-radius:50%;position:relative;flex:none}
+.ov-donut span{position:absolute;inset:22px;border-radius:50%;background:#F5F5F6;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;font-weight:300;line-height:1}
+.ov-donut small{font-size:11px;color:var(--muted);margin-top:3px}
+.ov-legend{flex:1;min-width:150px;display:flex;flex-direction:column;gap:7px}
+.ov-legend div{display:flex;align-items:center;gap:9px;font-size:13px}
+.ov-legend i{width:10px;height:10px;border-radius:3px;flex:none}
+.ov-legend span{flex:1}
+.ov-legend b{font-weight:600}
+.ov-sep{height:1px;background:var(--line);margin:16px 0 12px}
+.ov-list{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.ov-hr{display:flex;align-items:center;gap:10px;font-size:13px}
+.ov-hr span{width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-hr div{flex:1;height:8px;border-radius:4px;background:#E4E5E8;overflow:hidden}
+.ov-hr div i{display:block;height:8px;background:#151515;border-radius:4px}
+.ov-hr div i.low{background:#E0662F}
+.ov-hr b{width:44px;text-align:right;font-weight:500}
+@media (max-width:1100px){ .ov-r1{grid-template-columns:1fr 1fr} .ov-hero{grid-column:1 / -1} .ov-r2{grid-template-columns:1fr} }
+@media (max-width:640px){ .ov-r1{grid-template-columns:1fr} .ov-h1{font-size:36px} .ov-big{font-size:46px} .ov-chart{gap:6px;height:160px} .ov-glass{display:none} }
+.ov-head a.ov-pill{color:#151515}
 
 </style>
 </head>
@@ -869,7 +952,7 @@ function refreshOnStates(){
    Reads only: line counters, lead counts and this month's hours.
    Nothing here writes to the database.
    ══════════════════════════════════════════════════════════════ */
-let ovCounts = null, ovHours = null, ovLoading = false, ovLoadedAt = 0;
+let ovCounts = null, ovHours = null, ovWeek = null, ovToday = null, ovLater = false, ovLoading = false, ovLoadedAt = 0;
 function openOverview(){
   view = 'overview';
   renderOverview();
@@ -886,27 +969,42 @@ async function loadOverview(){
   try{
     const col = FB.collection(db, 'leads');
     const c = async (...f) => (await FB.getCountFromServer(FB.query(col, ...f))).data().count;
-    const [waiting, claimed, callBack, interested, sold] = await Promise.all([
+    const [waiting, claimed, callBack, interested, sold, notInt, wrong] = await Promise.all([
       c(FB.where('status', '==', 'new')), c(FB.where('status', '==', 'claimed')),
       c(FB.where('status', '==', 'call_back')), c(FB.where('status', '==', 'interested')),
-      c(FB.where('status', '==', 'sold'))
+      c(FB.where('status', '==', 'sold')), c(FB.where('status', '==', 'not_interested')),
+      c(FB.where('status', '==', 'wrong_number'))
     ]);
-    ovCounts = { waiting, claimed, callBack, interested, sold };
+    ovCounts = { waiting, claimed, callBack, interested, sold, notInt, wrong };
   }catch(e){ console.error('overview leads', e); ovCounts = { error:true }; }
   try{
     const d = new Date(); const from = new Date(d.getFullYear(), d.getMonth(), 1);
     const snap = await FB.getDocs(FB.query(FB.collection(db, 'sessions'), FB.where('start', '>=', from)));
-    const per = {};
+    const per = {}, today = new Set(), t0 = new Date(); t0.setHours(0,0,0,0);
     snap.docs.forEach(x => {
+      const s0 = x.data(); if(s0.emp && ms(s0.start) >= t0.getTime()) today.add(String(s0.emp).toUpperCase());
       const s = x.data(), a = ms(s.start), b = ms(s.last) - (s.idle || 0) * 1000;
       if(!s.emp || !a || b <= a) return;
       per[s.emp] = (per[s.emp] || 0) + (b - a);
     });
+    ovToday = today;
     ovHours = Object.entries(per).map(([emp, t]) => ({ emp, h: t / 3600000 })).sort((x, y) => y.h - x.h);
   }catch(e){ console.error('overview hours', e); ovHours = { error:true }; }
+  try{
+    const from = new Date(Date.now() - 6 * 86400000); from.setHours(0,0,0,0);
+    const snap = await FB.getDocs(FB.query(FB.collection(db, 'leads'), FB.where('addedAt', '>=', from)));
+    ovWeek = snap.docs.map(d => ms(d.data().addedAt)).filter(Boolean);
+  }catch(e){ console.error('overview week', e); ovWeek = { error:true }; }
   ovLoading = false; ovLoadedAt = Date.now();
   if(view === 'overview') renderOverview();
 }
+const OV_IC = {
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  pin:'<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/>', trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',
+  arrow:'<path d="M7 17 17 7M8 7h9v9"/>'
+};
+const ovIc = k => `<span class="ov-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${OV_IC[k]}</svg></span>`;
 function renderOverview(){
   setChrome('overview', `<span class="crumb-now">Overview</span>`);
   const ready = allReady();
@@ -914,56 +1012,109 @@ function renderOverview(){
   const pct = sum.total ? Math.round(sum.out / sum.total * 100) : 0;
   const k = v => (v === null || v === undefined) ? '–' : Number(v).toLocaleString();
   const cnt = ovCounts && !ovCounts.error ? ovCounts : null;
+  const today = new Date();
+  const dateTxt = today.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' }).replace(',', '');
+
+  // Fieldworkers active today (from login sessions) out of all fieldworkers in the names list
+  const fwAll = Object.keys(NAMES).filter(x => x.startsWith('FW'));
+  const fwOn = ovToday ? [...ovToday].filter(x => x.startsWith('FW')).length : null;
+  const fwTot = Math.max(fwAll.length, fwOn || 0);
+  const segs = Array.from({ length: Math.max(fwTot, 1) }, (_, i) => `<i class="${fwOn !== null && i < fwOn ? 'on' : ''}"></i>`).join('');
+
+  // Week chart: leads sent to Second Leg per day, last 7 days
+  let week;
+  if(ovWeek === null) week = `<p class="ov-note">Loading…</p>`;
+  else if(ovWeek.error) week = `<p class="ov-note">This week’s numbers couldn’t load.</p>`;
+  else{
+    const days = [];
+    for(let i = 6; i >= 0; i--){
+      const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - i);
+      days.push({ a: d.getTime(), b: d.getTime() + 86400000, label: d.toLocaleDateString('en-GB', { weekday:'short' }), n: 0, today: i === 0 });
+    }
+    ovWeek.forEach(t => { const d = days.find(x => t >= x.a && t < x.b); if(d) d.n++; });
+    const max = Math.max(1, ...days.map(d => d.n));
+    const top = days.reduce((a, d) => d.n > a.n ? d : a, days[0]);
+    const total = days.reduce((a, d) => a + d.n, 0);
+    week = `<div class="ov-num">${k(total)} <small>sent to Second Leg this week</small></div>
+      <div class="ov-chart">${days.map(d => `<div class="${d === top && d.n ? 'top' : ''} ${d.today ? 'today' : ''}">
+        ${d === top && d.n ? `<em>${d.n} · ${esc(d.label)}</em>` : ''}<i style="height:${Math.max(6, Math.round(d.n / max * 100))}%" title="${d.n}"></i><span>${esc(d.label)}</span></div>`).join('')}</div>`;
+  }
+
+  // State table
   const rows = states.filter(s => !s.deleting).map(s => {
     const n = lineNums(s); const left = n.total ? Math.round(n.waiting / n.total * 100) : 0;
     return `<tr><td><a href="#/state/${encodeURIComponent(s.id)}">${esc(s.name)}</a></td><td class="r">${k(n.total)}</td><td class="r">${k(n.out)}</td><td class="r">${k(n.waiting)}</td>
       <td><div class="ov-track"><div><i class="${left < 20 ? 'low' : ''}" style="width:${left}%"></i></div>${left}%</div></td></tr>`;
   }).join('');
+
+  // Outcomes donut
+  let donut = `<p class="ov-note">Loading…</p>`;
+  if(ovCounts && ovCounts.error) donut = `<p class="ov-note">Lead counts couldn’t load. Check that the Firestore rules let the admin read leads.</p>`;
+  else if(cnt){
+    const parts = [['Sold', cnt.sold, '#151515'], ['Interested', cnt.interested, '#A3A796'], ['Call back', cnt.callBack, '#2F6BFF'],
+                   ['Not interested', cnt.notInt + cnt.wrong, '#E0662F'], ['Being called', cnt.claimed, '#E2E3E6']];
+    const tot = parts.reduce((a, p) => a + p[1], 0);
+    let acc = 0;
+    const grad = tot ? parts.map(p => { const a = acc; acc += p[1] / tot * 100; return `${p[2]} ${a}% ${acc}%`; }).join(',') : '#E2E3E6 0 100%';
+    const won = tot ? Math.round((cnt.sold + cnt.interested) / tot * 100) : 0;
+    donut = `<div class="ov-donut-wrap"><div class="ov-donut" style="background:conic-gradient(${grad})"><span>${won}%<small>won</small></span></div>
+      <div class="ov-legend">${parts.map(p => `<div><i style="background:${p[2]}"></i><span>${p[0]}</span><b>${tot ? Math.round(p[1] / tot * 100) : 0}%</b></div>`).join('')}</div></div>`;
+  }
+
   let hours;
   if(ovHours === null) hours = `<p class="ov-note">Loading…</p>`;
   else if(ovHours.error) hours = `<p class="ov-note">Hours couldn’t load. Check that the Firestore rules let the admin read sessions.</p>`;
   else if(!ovHours.length) hours = `<p class="ov-note">No hours logged this month yet.</p>`;
   else{
     const max = Math.max(...ovHours.map(r => r.h), 1);
-    hours = `<div class="ov-list">${ovHours.map(r => `<div class="ov-hr"><span>${esc(who(r.emp))}</span><div><i style="width:${Math.round(r.h / max * 100)}%"></i></div><b>${Math.round(r.h)}h</b></div>`).join('')}</div>`;
+    const avg = ovHours.reduce((a, r) => a + r.h, 0) / ovHours.length;
+    hours = `<div class="ov-list">${ovHours.slice(0, 6).map(r => `<div class="ov-hr"><span>${esc(who(r.emp))}</span><div><i class="${r.h < avg * 0.7 ? 'low' : ''}" style="width:${Math.round(r.h / max * 100)}%"></i></div><b>${Math.round(r.h)}h</b></div>`).join('')}</div>`;
   }
+  const month = today.toLocaleDateString('en-GB', { month:'long' });
+  const showAttn = !ovLater && graveTotal;
+
   $('view').innerHTML = `
-    <div class="page-head">
-      <div class="page-head-text">
-        <p class="eyebrow">The Ledger</p>
-        <h1>Overview</h1>
-        <p class="tagline">Everything at a glance: what’s in the Ledger, what Second Leg is working, and how many hours the team put in.</p>
+    <div class="ov-top">
+      <div><h1 class="ov-h1">Overview</h1><p class="ov-sub">Ledger and Relay, at a glance · ${esc(dateTxt)}</p></div>
+      <div class="ov-actions"><a class="ov-pill" href="#/dead">Dead leads</a><a class="ov-pill dk" href="#/states">Open states</a></div>
+    </div>
+    <div class="ov-r1">
+      <div class="ov-hero"><span class="ov-glass"></span><span class="ov-glass b"></span>
+        <small>Businesses in the Ledger</small>
+        <div class="ov-big">${ready ? k(sum.total) : '–'} <em>businesses</em></div>
+        <small>${ready ? `${k(sum.out)} handed out to fieldwork · ${k(sum.waiting)} left` : 'Loading…'}</small>
+        <div class="ov-bars"><span style="--p:${pct}%"></span><i>${pct}%</i></div></div>
+      <div class="ov-card"><div class="ov-cap"><small>Fieldworkers active today</small><a class="ov-go" href="#/states" aria-label="Open states">${ovIc('arrow')}</a></div>
+        <div class="ov-mid">${fwOn === null ? '–' : String(fwOn).padStart(2, '0')}<em>/${String(fwTot).padStart(2, '0')}</em></div>
+        <small class="ov-dim">${fwOn === null ? 'Loading…' : 'signed in to Fieldwork today'}</small>
+        <div class="ov-segs">${segs}</div></div>
+      <div class="ov-card ov-dark"><div class="ov-cap"><small>Waiting in Second Leg</small><span class="ov-go w">${ovIc('arrow')}</span></div>
+        <div class="ov-mid">${cnt ? k(cnt.waiting) : '–'}</div>
+        <small>${cnt ? `${k(cnt.claimed)} being called · ${k(cnt.sold)} sold` : 'Loading…'}</small>
+        <span class="ov-chip">${cnt ? `${k(cnt.callBack)} call backs due` : '…'}</span></div>
+    </div>
+    <div class="ov-r2">
+      <div class="ov-card"><div class="ov-head">${ovIc('chart')}<h2>Lead activity</h2><span class="ov-tag dk">This week</span></div>${week}</div>
+      <div class="ov-card"><div class="ov-head">${ovIc('clock')}<h2>Needs your attention</h2><span class="ov-dim">${showAttn ? '1 of 1' : ''}</span></div>
+        ${showAttn ? `<div class="ov-alert"><div class="ov-alert-h">${ovIc('trash')}<div><b>Dead leads ready to reuse</b><small>Businesses marked dead by fieldwork</small></div></div>
+          <div class="ov-mid">${k(graveTotal)}</div><small class="ov-dim">Open them to send back into a state, or clear them.</small></div>
+          <div class="ov-two"><a class="ov-pill dk" href="#/dead">Review</a><button class="ov-pill" id="ovLater">Later</button></div>`
+        : `<div class="ov-alert"><b>All clear</b><small class="ov-dim">Nothing needs you right now.</small></div>`}
       </div>
-      <div><a class="btn primary" href="#/states">Open states</a></div>
     </div>
-    <div class="ov-row">
-      <div class="ov-hero"><small>Businesses in the Ledger</small>
-        <div class="ov-big">${ready ? k(sum.total) : '–'}</div>
-        <small>${ready ? `${k(sum.out)} handed out to fieldwork · ${k(sum.waiting)} waiting` : 'Loading…'}</small>
-        <div class="ov-bars"><span style="--p:${pct}%"></span><i>${pct}% handed out</i></div></div>
-      <div class="ov-card ov-dark"><small>Waiting in Second Leg</small><div class="ov-mid">${cnt ? k(cnt.waiting) : '–'}</div>
-        <span class="ov-chip">${cnt ? `${k(cnt.claimed)} being called` : 'Loading…'}</span></div>
-      <div class="ov-card"><small>Dead leads to reuse</small><div class="ov-mid">${k(graveTotal)}</div>
-        <a class="ov-chip" href="#/dead" style="text-decoration:none">Open dead leads →</a></div>
-    </div>
-    <div class="ov-row">
-      <div class="ov-card wide"><div class="ov-head"><h2>Businesses by state</h2><a href="#/states">All states →</a></div>
+    <div class="ov-r2">
+      <div class="ov-card"><div class="ov-head">${ovIc('pin')}<h2>Leads by state</h2><a class="ov-pill sm" href="#/states">Open Ledger →</a></div>
         <div style="overflow-x:auto">${ready ? (rows ? `<table class="ov-t"><thead><tr><th style="width:30%">State</th><th class="r">Uploaded</th><th class="r">Handed out</th><th class="r">Waiting</th><th style="width:30%">Left</th></tr></thead>
           <tbody>${rows}</tbody><tfoot><tr><td>Total</td><td class="r">${k(sum.total)}</td><td class="r">${k(sum.out)}</td><td class="r">${k(sum.waiting)}</td><td>${sum.total ? Math.round(sum.waiting / sum.total * 100) : 0}% left</td></tr></tfoot></table>`
           : `<p class="ov-note">No states yet. Add one from the States page.</p>`) : `<p class="ov-note">Loading…</p>`}</div></div>
-      <div class="ov-card"><div class="ov-head"><h2>Second Leg results</h2></div>
-        ${ovCounts && ovCounts.error ? `<p class="ov-note">Lead counts couldn’t load. Check that the Firestore rules let the admin read leads.</p>` : `
-        <div class="ov-grid">
-          <div><b>${cnt ? k(cnt.sold) : '–'}</b><small>Sold</small></div>
-          <div><b>${cnt ? k(cnt.interested) : '–'}</b><small>Interested</small></div>
-          <div><b>${cnt ? k(cnt.callBack) : '–'}</b><small>Call backs</small></div>
-          <div><b>${cnt ? k(cnt.claimed) : '–'}</b><small>Being called</small></div>
-        </div>`}
-        <div class="ov-head" style="margin-top:20px"><h2>Login hours this month</h2></div>
+      <div class="ov-card"><div class="ov-head">${ovIc('pie')}<h2>Call outcomes</h2><span class="ov-tag">All time</span></div>
+        ${donut}
+        <div class="ov-sep"></div>
+        <small class="ov-dim">Login hours · ${esc(month)} (only you see this)</small>
         ${hours}
-        <p class="ov-note">Only you see this. Full detail is under Hours in Relay admin.</p>
       </div>
     </div>`;
+  const later = $('ovLater'); if(later) later.onclick = () => { ovLater = true; renderOverview(); };
 }
 
 function openStates(){

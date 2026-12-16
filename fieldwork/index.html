@@ -933,7 +933,7 @@ input[type=text],input[type=tel],input[type=email],input[type=date],input[type=p
 /* ═══════════ FINAL LAYOUT (matches the Obsidian CRM design) ═══════════
    Icon rail on the left, black pill tabs across the top, search and the
    name chip on the right. On phones the tabs become the dark bottom bar. */
-#app:not(.hidden){display:grid;grid-template-columns:84px minmax(0,1fr);min-height:100vh}
+#app:not(.hidden){display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
 #app > .bar{grid-column:2;grid-row:1}
 #app > .wrap{grid-column:2;grid-row:2}
 .rail{grid-column:1;grid-row:1 / span 2;position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 0 28px;box-sizing:border-box;z-index:41}
