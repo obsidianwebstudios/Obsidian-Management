@@ -410,6 +410,7 @@ body.a-role .tab.on b{background:var(--admin)}
 .lead::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--line-2)}
 .lead.s-claimed::before{background:var(--closer)}
 .lead.s-call_back::before{background:var(--amber)}
+.lead.s-no_answer::before{background:var(--amber)}
 .lead.s-interested::before{background:var(--closer)}
 .lead.s-sold::before{background:var(--closer);width:5px}
 .lead.s-declined::before{background:var(--red)}
@@ -914,6 +915,7 @@ window.FIREBASE = {
       where: fs.where, limit: fs.limit,
       getDoc: fs.getDoc, setDoc: fs.setDoc, getDocs: fs.getDocs,
       getDocFromServer: fs.getDocFromServer, writeBatch: fs.writeBatch,
+      getCountFromServer: fs.getCountFromServer,
       auth: au.getAuth(app),
       signIn: au.signInWithEmailAndPassword,
       signOut: au.signOut,
@@ -936,13 +938,14 @@ let FB = null, db = null, leadsCol = null, fbReady = false;
    ══════════════════════════════════════════════════════════════ */
 const STATUS = {
   new:'Waiting', claimed:'Being called', call_back:'Call back',
-  interested:'Interested', sold:'Sold', declined:'Not interested'
+  interested:'Interested', sold:'Sold', declined:'Not interested', no_answer:'No answer'
 };
 const OUTCOMES = [
   {k:'interested', label:'Interested',     tone:'good'},
   {k:'call_back',  label:'Call back',      tone:'warn'},
   {k:'sold',       label:'Sold',           tone:'good'},
-  {k:'declined',   label:'Not interested', tone:'bad'}
+  {k:'declined',   label:'Not interested', tone:'bad'},
+  {k:'no_answer',  label:'No answer',      tone:'warn'}
 ];
 
 let me = null;          // {role:'finder'|'closer', name}
@@ -1359,12 +1362,30 @@ async function loadHours(){
     const snap = await FB.getDocs(FB.query(FB.collection(db, 'sessions'),
       FB.where('start', '>=', new Date(from)), FB.where('start', '<', new Date(to))));
     const people = {};
+    // Gather each person's active stretches, then merge any that overlap
+    // (the site open on a phone and a laptop at once), so no minute counts twice.
+    const spans = {};
     snap.docs.forEach(d => {
       const s = d.data();
       const a = ms(s.start), last = ms(s.last);
-      if(!a || !last) return;
+      if(!a || !last || !s.emp) return;
       const b = Math.max(a, last - (s.idle || 0) * 1000);
+      if(b <= a) return;
+      (spans[s.emp] || (spans[s.emp] = { role: s.role, list: [] })).list.push([a, b]);
+    });
+    const merged = [];
+    Object.entries(spans).forEach(([emp, { role, list }]) => {
+      list.sort((x, y) => x[0] - y[0]);
+      let cur = null;
+      list.forEach(([a, b]) => {
+        if(cur && a <= cur[1]) cur[1] = Math.max(cur[1], b);
+        else { if(cur) merged.push({ emp, role, a: cur[0], b: cur[1] }); cur = [a, b]; }
+      });
+      if(cur) merged.push({ emp, role, a: cur[0], b: cur[1] });
+    });
+    merged.forEach(({ emp, role, a, b }) => {
       const dur = b - a;
+      const s = { emp, role };
       const p = people[s.emp] || (people[s.emp] = { id: s.emp, role: s.role, total: 0, outside: 0, days: {} });
       const { day } = istParts(a);
       const dd = p.days[day] || (p.days[day] = { day, first: a, lastAct: b, total: 0, outside: 0 });
@@ -1459,9 +1480,13 @@ const OC_SL = [
   ['interested', 'Interested',        '#1F9D6B'],
   ['sold',       'Sold',              '#0B5E3E'],
   ['call_back',  'Call back',         '#3B9BE8'],
+  ['no_answer',  'No answer',         '#B9BBC2'],
   ['declined',   'Not interested',    '#E5484D'],
-  ['claimed',    'Still being called','#B9BBC2']
+  ['claimed',    'Still being called','#8E93A0']
 ];
+// Firebase-side counts, one set per selection: "fw|month|FW001|kerala" -> { sent } or { interested, … }
+const ocCounts = {};
+let ocCountErr = false;
 
 async function loadOutcomes(){
   if(ocLoading) return;
@@ -1497,17 +1522,47 @@ async function loadOutcomes(){
   if(tab === 'outcomes') renderPanel();
 }
 
-// Leads are already live on the admin's screen, so those come straight from memory.
-function ocEvents(){
-  const ev = ocData.ev.slice();
-  leads.forEach(l => {
-    const by = ocId(l.addedByName);
-    if(by.startsWith('FW')) ev.push({ side:'fw', k:'sent', at:ms(l.addedAt) || ms(l.createdAt), emp:by, state:l.state || '' });
-    const cl = ocId(l.claimedByName);
-    if(cl && OC_SL.some(o => o[0] === l.status))
-      ev.push({ side:'sl', k:l.status, at:ms(l.updatedAt) || ms(l.claimedAt), emp:cl, state:l.state || '' });
-  });
-  return ev;
+// Dead and no-answer come from the businesses loaded above; everything
+// about leads is counted by Firebase itself (ocCount), so the numbers stay
+// right however many leads there are.
+function ocEvents(){ return ocData.ev.slice(); }
+
+const ocKey = () => [ocSide, ocRange, ocEmp, ocState].join('|');
+async function ocCount(){
+  const key = ocKey();
+  if(ocCounts[key]) return;
+  ocCounts[key] = { loading: true };
+  const col = FB.collection(db, 'leads');
+  const from = new Date(ocFrom());
+  const count = async (...w) => (await FB.getCountFromServer(FB.query(col, ...w))).data().count;
+  try{
+    const res = {};
+    if(ocSide === 'fw'){
+      const w = [];
+      if(ocEmp) w.push(FB.where('addedByName', '==', ocEmp));
+      if(ocState) w.push(FB.where('state', '==', ocState));
+      res.sent = await count(...w, FB.where('addedAt', '>=', from));
+    }else{
+      await Promise.all(OC_SL.map(async ([k]) => {
+        const w = [FB.where('status', '==', k)];
+        if(ocEmp) w.push(FB.where('claimedByName', '==', ocEmp));
+        if(ocState) w.push(FB.where('state', '==', ocState));
+        res[k] = await count(...w, FB.where('updatedAt', '>=', from));
+      }));
+    }
+    ocCounts[key] = res;
+    ocCountErr = false;
+  }catch(e){
+    console.error('outcome counts', e);
+    // Usually a search index Firebase is still building: fall back to the
+    // leads already on screen for now, and say so.
+    ocCountErr = true;
+    const res = {}, inSel = (emp, l) => (!ocEmp || ocId(emp) === ocEmp) && (!ocState || l.state === ocState);
+    if(ocSide === 'fw') res.sent = leads.filter(l => ms(l.addedAt) >= from.getTime() && inSel(l.addedByName, l)).length;
+    else OC_SL.forEach(([k]) => { res[k] = leads.filter(l => l.status === k && ms(l.updatedAt) >= from.getTime() && inSel(l.claimedByName, l)).length; });
+    ocCounts[key] = res;
+  }
+  if(tab === 'outcomes') renderPanel();
 }
 
 function ocFrom(){
@@ -1556,15 +1611,22 @@ function outcomesPanel(){
   if(ocLoading || !ocData) return head('', '') + `${skeleton(1)}</div>`;
 
   const all = ocEvents().filter(e => e.side === ocSide);
-  const ids = [...new Set(all.map(e => e.emp).filter(Boolean))].sort();
+  const prefix = ocSide === 'fw' ? 'FW' : 'SL';
+  const ids = [...new Set(all.map(e => e.emp).concat(Object.keys(NAMES))
+    .concat(leads.map(l => ocId(ocSide === 'fw' ? l.addedByName : l.claimedByName)))
+    .filter(id => id && id.startsWith(prefix)))].sort();
   if(ocEmp && !ids.includes(ocEmp)) ids.push(ocEmp);
   const people = ids.map(id => `<option value="${esc(id)}" ${id === ocEmp ? 'selected' : ''}>${esc(id)}${nameOf(id) ? ' · ' + esc(nameOf(id)) : ''}</option>`).join('');
   const stateOpts = Object.entries(ocData.states).sort((a, b) => a[1].localeCompare(b[1]))
     .map(([id, n]) => `<option value="${esc(id)}" ${id === ocState ? 'selected' : ''}>${esc(n)}</option>`).join('');
 
   const from = ocFrom();
+  const counts = ocCounts[ocKey()];
+  if(!counts){ ocCount(); }
+  if(!counts || counts.loading) return head(people, stateOpts) + `${skeleton(1)}</div>`;
   const ev = all.filter(e => e.at >= from && (!ocEmp || e.emp === ocEmp) && (!ocState || e.state === ocState));
-  const parts = side.map(([k, label, color]) => ({ k, label, color, n: ev.filter(e => e.k === k).length }))
+  const parts = side.map(([k, label, color]) => ({ k, label, color,
+      n: k in counts ? counts[k] : ev.filter(e => e.k === k).length }))
     .filter(p => p.n || p.k !== 'dead_other');
   const total = parts.reduce((s, p) => s + p.n, 0);
   const pct = n => total ? (n / total * 100).toFixed(1) + '%' : '0%';
@@ -1579,6 +1641,7 @@ function outcomesPanel(){
     <div class="oc-total"><span>${ocSide === 'fw' ? 'Total outcomes' : 'Total leads'}</span><b>${total.toLocaleString()}</b></div>
     ${ocState && ocSide === 'fw' ? '<p class="form-hint" style="text-align:left">Businesses fieldworkers added themselves have no state, so they only count under All states.</p>' : ''}
     ${!total ? '<p class="form-hint" style="text-align:left">Nothing recorded for this selection yet.</p>' : ''}
+    ${ocCountErr ? '<p class="form-hint" style="text-align:left">Firebase is still setting up its counting for this view, so these numbers come from the newest 1,000 leads for now.</p>' : ''}
   </div>`;
 }
 
@@ -1838,10 +1901,17 @@ async function release(id){
 }
 
 async function setOutcome(id, status){
-  await FB.updateDoc(FB.doc(db, 'leads', id), {
+  const l = leads.find(x => x.id === id);
+  const change = {
     status, updatedAt:FB.serverTimestamp(),
     log: FB.arrayUnion({ at:Date.now(), by:me.name, act:status })
-  });
+  };
+  // "No answer" can be pressed again each time nobody picks up.
+  if(status === 'no_answer') change.tries = ((l && l.tries) || 0) + 1;
+  try{
+    await FB.updateDoc(FB.doc(db, 'leads', id), change);
+    if(status === 'no_answer') toast(`No answer \u00d7${change.tries}. It stays with you \u2014 try again later.`);
+  }catch(e){ console.error(e); toast('Couldn\u2019t save that \u2014 try again.'); }
 }
 
 // Only the finder who added a venue can delete it, and only while nobody has
@@ -1849,9 +1919,9 @@ async function setOutcome(id, status){
 // never be able to erase someone else's work — they mark it declined or put
 // it back on the pile instead.
 function canDelete(l){
-  if(me.role === 'admin') return true;   // the owner clears out anything
-  if(me.role !== 'finder') return false;
-  return norm(l.addedByName) === norm(me.name) && l.status === 'new';
+  // Only the owner. A fieldworker's lead now always comes from a batch, and
+  // deleting it would lose that business for good.
+  return me.role === 'admin';
 }
 
 async function removeLead(id){
@@ -1888,7 +1958,7 @@ const working = () => leads.filter(l => l.status !== 'new');   // kept for count
 const STALE_DAYS = 3;
 const daysAgo = n => Date.now() - n * 86400000;
 const stale = () => leads.filter(l =>
-  (l.status === 'claimed' && ms(l.updatedAt) && ms(l.updatedAt) < daysAgo(STALE_DAYS)) ||
+  (['claimed', 'no_answer'].includes(l.status) && ms(l.updatedAt) && ms(l.updatedAt) < daysAgo(STALE_DAYS)) ||
   (l.status === 'new' && ms(l.addedAt) && ms(l.addedAt) < daysAgo(STALE_DAYS))
 );
 
@@ -2419,6 +2489,7 @@ function drawTabs(){
     // make drawPanel think someone is still typing and skip the redraw.
     if(document.activeElement && document.activeElement.tagName === 'TEXTAREA') document.activeElement.blur();
     tab = b.dataset.t;
+    if(tab === 'outcomes'){ for(const k in ocCounts) delete ocCounts[k]; ocData = null; }   // fresh numbers each visit
     if(tab === 'add'){ term = ''; $('findInput').value = ''; $('findClear').classList.add('hidden'); }
     draw();
   });
@@ -2673,7 +2744,7 @@ function card(l){
   }
 
   const outcomes = isMineC ? `<div class="outcomes">${OUTCOMES.map(o =>
-    `<button class="oc ${o.tone} ${l.status===o.k?'on':''}" data-act="oc" data-id="${l.id}" data-k="${o.k}">${o.label}</button>`
+    `<button class="oc ${o.tone} ${l.status===o.k?'on':''}" data-act="oc" data-id="${l.id}" data-k="${o.k}">${o.label}${o.k === 'no_answer' && l.tries ? ` \u00d7${l.tries}` : ''}</button>`
   ).join('')}</div>` : '';
 
   const logN = (l.log || []).length;
@@ -2976,7 +3047,7 @@ function perfHtml(){
   if(me.role === 'closer'){
     const my = mineC().filter(l => !cut || ms(l.claimedAt) >= cut);
     const claimed = my.length;
-    const working = my.filter(l => ['claimed','call_back','interested'].includes(l.status)).length;
+    const working = my.filter(l => ['claimed','call_back','interested','no_answer'].includes(l.status)).length;
     const sold = my.filter(l => l.status === 'sold').length;
     const declined = my.filter(l => l.status === 'declined').length;
     const pct = n => claimed ? Math.round(n / claimed * 100) : 0;

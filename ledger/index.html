@@ -285,6 +285,10 @@
     .lead-phone{font-size:14px;color:var(--text);padding:2px 0;}
     .lead-meta:empty{display:none;}
   }
+
+  .take-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 14px;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:13.5px;}
+  .take-bar select{max-width:240px;}
+  .take-bar small{color:var(--faint);flex-basis:100%;}
 </style>
 </head>
 <body>
@@ -1280,6 +1284,7 @@ function bizRow(b, opts = {}){
       <button class="link-btn" data-edit="${esc(b.id)}">Edit</button>
       <button class="link-btn del" data-rm="${esc(b.id)}">Remove</button></div>` : ''}
     ${opts.pick ? `<div class="row-acts"><button class="link-btn" data-back="${esc(b.id)}">Put back in line</button></div>` : ''}
+    ${(b.stage === 'batch' || b.stage === 'dead') && !opts.pick && !opts.anyState ? `<div class="row-acts"><button class="link-btn" data-take="${esc(b.id)}">Take back</button></div>` : ''}
   </div>`;
 }
 
@@ -1308,7 +1313,15 @@ function paintRows(){
     el.innerHTML = `<div class="empty"><div class="dot"></div><b>${b}</b>${p}</div>`;
     return;
   }
-  el.innerHTML = `<div class="rows">${list.map(b => bizRow(b)).join('')}</div>`
+  const holders = board.tab === 'batch' || board.tab === 'dead'
+    ? [...new Set(board.rows.map(b => b.assignedTo).filter(Boolean))].sort() : [];
+  const takeBar = holders.length && !t ? `<div class="take-bar">
+      <span>Take back everything from</span>
+      <select class="sel" id="takeAllWho" aria-label="Fieldworker">${holders.map(id => `<option value="${esc(id)}">${esc(who(id))}</option>`).join('')}</select>
+      <button class="btn ghost" id="takeAllGo">Take back all</button>
+      <small>Every state. Their dead leads come back too.</small>
+    </div>` : '';
+  el.innerHTML = takeBar + `<div class="rows">${list.map(b => bizRow(b)).join('')}</div>`
     + (board.more && !t ? `<div class="more-row"><button class="btn ghost" id="bMore" ${board.loading ? 'disabled' : ''}>${board.loading ? 'Loading…' : `Load ${PAGE} more`}</button></div>` : '');
   const more = $('bMore');
   if(more) more.onclick = () => loadRows(false);
@@ -1316,6 +1329,9 @@ function paintRows(){
 }
 
 function wireRows(el){
+  el.querySelectorAll('[data-take]').forEach(b => b.onclick = () => takeBackOne(b.dataset.take));
+  const tb = el.querySelector('#takeAllGo');
+  if(tb) tb.onclick = () => takeBackAll($('takeAllWho').value);
   el.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEdit(b.dataset.edit));
   el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => removeQueued(b.dataset.rm));
 }
@@ -1751,6 +1767,14 @@ async function putBack(ids){
   if(!items.length || g.busy) return;
   if(!confirm(`Put ${plural(items.length, 'business', 'businesses')} back at the end of ${items.length === 1 ? 'its state’s line' : 'their states’ lines'}?`)) return;
   g.busy = true; paintGrave();
+  await requeue(items, 'put back in line');
+  g.busy = false; g.picked.clear(); graveTotal = null;
+  loadGrave(true);
+}
+
+// Moves businesses to the end of their line as fresh "Waiting" entries.
+// Used for Dead leads ("Put back in line") and for taking a batch back.
+async function requeue(items, act){
   const byLine = {};
   items.forEach(b => { const k = b.line || lineId(b.state, b.niche || 'uncategorised'); (byLine[k] = byLine[k] || []).push(b); });
   let done = 0;
@@ -1771,9 +1795,10 @@ async function putBack(ids){
               state: sid, niche, line: lid, n: total,
               name: b.name, phone: b.phone, phoneDigits: b.phoneDigits, address: b.address || '',
               stage: 'queue', assignedTo: null, tries: 0, rounds: (b.rounds || 1) + 1,
-              lastDeadBy: b.deadBy || null,
+              lastDeadBy: b.deadBy || (b.stage === 'dead' ? b.assignedTo : null) || null,
+              takenFrom: act === 'taken back' ? (b.assignedTo || null) : null,
               addedAt: FB.serverTimestamp(),
-              history: (b.history || []).concat([{ at: Date.now(), by: me.id, act: 'put back in line' }])
+              history: (b.history || []).concat([{ at: Date.now(), by: me.id, act }])
             });
             tx.delete(FB.doc(db, 'biz', b.id));
           });
@@ -1790,8 +1815,31 @@ async function putBack(ids){
       ? 'One of those states was removed, so its leads can’t go back. Add the state again first.'
       : `Stopped partway: ${done.toLocaleString()} went back. Try again for the rest.`);
   }
-  g.busy = false; g.picked.clear(); graveTotal = null;
-  loadGrave(true);
+  return done;
+}
+
+// Take back one business from a fieldworker (from the state board).
+async function takeBackOne(id){
+  const b = board && board.rows.find(x => x.id === id);
+  if(!b) return;
+  if(!confirm(`Take ${b.name} back from ${who(b.assignedTo)}? It goes to the end of the line and will be handed out again.`)) return;
+  const done = await requeue([b], 'taken back');
+  if(done){ board.rows = board.rows.filter(x => x.id !== id); paintRows(); loadCounts(); }
+}
+
+// Take back everything one fieldworker holds, in every state.
+async function takeBackAll(emp){
+  if(!emp) return;
+  let items;
+  try{
+    const snap = await FB.getDocs(FB.query(FB.collection(db, 'biz'), FB.where('assignedTo', '==', emp)));
+    items = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(b => b.stage === 'batch' || b.stage === 'dead');
+  }catch(e){ console.error(e); toast('Couldn’t look up what they hold.'); return; }
+  if(!items.length){ toast(`${who(emp)} isn’t holding anything.`); return; }
+  const nb = items.filter(b => b.stage === 'batch').length, nd = items.length - nb;
+  if(!confirm(`Take back everything ${who(emp)} holds?\n\n${plural(nb, 'business', 'businesses')} still to call${nd ? ` and ${plural(nd, 'dead lead')}` : ''}, in every state. They go to the end of their lines and will be handed out again.`)) return;
+  const done = await requeue(items, 'taken back');
+  if(done && board){ loadRows(true); loadCounts(); }
 }
 
 /* ══════════════════════════════════════════════════════════════
