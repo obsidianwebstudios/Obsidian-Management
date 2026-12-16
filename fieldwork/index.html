@@ -2503,13 +2503,51 @@ function drawTabs(){
     if(document.activeElement && document.activeElement.tagName === 'TEXTAREA') document.activeElement.blur();
     tab = b.dataset.t;
     if(tab === 'outcomes'){ for(const k in ocCounts) delete ocCounts[k]; ocData = null; }   // fresh numbers each visit
+    if(tab === 'people') pplCounts = null;
     if(tab === 'add'){ term = ''; $('findInput').value = ''; $('findClear').classList.add('hidden'); }
     draw();
   });
 }
 
+// Firebase-side counts per person; refreshed each time the People tab is opened.
+let pplCounts = null, pplLoading = false, pplErr = false;
+async function loadPeopleCounts(){
+  if(pplLoading) return;
+  pplLoading = true;
+  const ids = [...new Set(Object.keys(NAMES).concat(people().map(r => r.id)))]
+    .filter(id => id.startsWith('FW') || id.startsWith('SL'));
+  const col = FB.collection(db, 'leads');
+  const count = async (...w) => (await FB.getCountFromServer(FB.query(col, ...w))).data().count;
+  const out = {};
+  try{
+    await Promise.all(ids.map(async id => {
+      if(id.startsWith('FW')){
+        const by = FB.where('addedByName', '==', id);
+        const [added, waiting, sold] = await Promise.all([
+          count(by), count(by, FB.where('status', '==', 'new')), count(by, FB.where('status', '==', 'sold'))]);
+        out[id] = { id, added, pickedUp: added - waiting, soldFrom: sold };
+      }else{
+        const by = FB.where('claimedByName', '==', id);
+        const [claimed, holding, sold] = await Promise.all([
+          count(by), count(by, FB.where('status', '==', 'claimed')), count(by, FB.where('status', '==', 'sold'))]);
+        out[id] = { id, claimed, holding, sold };
+      }
+    }));
+    pplCounts = out; pplErr = false;
+  }catch(e){
+    console.error('people counts', e);
+    pplErr = true;
+    pplCounts = Object.fromEntries(people().map(r => [r.id, r]));   // the leads on screen, for now
+  }
+  pplLoading = false;
+  if(tab === 'people') renderPanel();
+}
+
 function peoplePanel(){
-  const rows = people();
+  if(!pplCounts){ loadPeopleCounts(); return skeleton(2); }
+  const rows = Object.values(pplCounts)
+    .filter(r => (r.added || r.claimed || nameOf(r.id)))
+    .sort((a, b) => a.id.localeCompare(b.id));
   if(!rows.length) return `<div class="empty"><div class="ring"></div><b>Nobody yet</b><p>Counts appear once your team starts working.</p></div>`;
 
   const fw = rows.filter(r => r.id.startsWith('FW'));
@@ -2527,8 +2565,8 @@ function peoplePanel(){
   const fwBody = fw.map(r => `
     <div class="prow">
       <span class="pid"><b>${esc(r.id)}</b>${nameOf(r.id) ? `<em class="pname">${esc(nameOf(r.id))}</em>` : ''}</span>
-      <span><b>${r.added}</b><small>Added</small></span>
-      <span><b>${r.pickedUp}</b><small>Picked up</small></span>
+      <span><b>${r.added || 0}</b><small>Added</small></span>
+      <span><b>${r.pickedUp || 0}</b><small>Picked up</small></span>
       <span><b>${r.soldFrom || 0}</b><small>Sold</small></span>
       <span class="prate">${r.added ? Math.round((r.soldFrom || 0) / r.added * 100) : 0}%</span>
     </div>`).join('');
@@ -2536,14 +2574,15 @@ function peoplePanel(){
   const slBody = sl.map(r => `
     <div class="prow">
       <span class="pid"><b>${esc(r.id)}</b>${nameOf(r.id) ? `<em class="pname">${esc(nameOf(r.id))}</em>` : ''}</span>
-      <span><b>${r.claimed}</b><small>Claimed</small></span>
-      <span><b>${r.holding}</b><small>Holding</small></span>
-      <span><b>${r.sold}</b><small>Sold</small></span>
-      <span class="prate">${r.claimed ? Math.round(r.sold / r.claimed * 100) : 0}%</span>
+      <span><b>${r.claimed || 0}</b><small>Claimed</small></span>
+      <span><b>${r.holding || 0}</b><small>Holding</small></span>
+      <span><b>${r.sold || 0}</b><small>Sold</small></span>
+      <span class="prate">${r.claimed ? Math.round((r.sold || 0) / r.claimed * 100) : 0}%</span>
     </div>`).join('');
 
-  return table('Fieldwork', 'How many venues each one found, and what became of them.', fwBody, fw)
-       + table('Second Leg', 'How many each one took on, and how many closed.', slBody, sl);
+  return table('Fieldwork', 'How many businesses each one sent to the pile, and what became of them. All time.', fwBody, fw)
+       + table('Second Leg', 'How many each one took on, and how many closed. All time.', slBody, sl)
+       + (pplErr ? '<p class="form-hint" style="text-align:left">Couldn’t count everything just now, so these come from the newest 1,000 leads. Open the tab again in a minute.</p>' : '');
 }
 
 function skeleton(n=3){
