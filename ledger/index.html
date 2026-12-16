@@ -1261,8 +1261,9 @@ function bizRow(b, opts = {}){
   }
   if(b.stage === 'graveyard'){
     meta.push(`<span class="tag">${esc(stateName(b.state))}</span>`);
-    if(b.deadBy) meta.push(`<span class="tag red">Dead by ${esc(b.deadBy)}</span>`);
-    sub = [sub, `back with you ${ago(b.graveyardAt)}`].filter(Boolean).join(' · ');
+    if(b.deadReason === 'deleted') meta.push(`<span class="tag red">Deleted</span>`, ...(b.deadBy ? [`<span class="tag">Sent by ${esc(b.deadBy)}</span>`] : []));
+    else if(b.deadBy) meta.push(`<span class="tag red">Dead by ${esc(b.deadBy)}</span>`);
+    sub = [sub, b.deadReason === 'deleted' ? `deleted from the pile ${ago(b.graveyardAt)}` : `back with you ${ago(b.graveyardAt)}`].filter(Boolean).join(' · ');
   }
   const why = { wrong_number:'Wrong number', not_interested:'Not interested', closed:'Closed / not a fit' }[b.deadReason];
   if(why && (b.stage === 'dead' || b.stage === 'graveyard')) meta.push(`<span class="tag red">${why}</span>`);
@@ -1321,7 +1322,12 @@ function paintRows(){
       <button class="btn ghost" id="takeAllGo">Take back all</button>
       <small>Every state. Their dead leads come back too.</small>
     </div>` : '';
-  el.innerHTML = takeBar + `<div class="rows">${list.map(b => bizRow(b)).join('')}</div>`
+  const checkBar = board.tab === 'sent' && !t ? `<div class="take-bar">
+      <span>Deleted any of these from the pile in Relay?</span>
+      <button class="btn ghost" id="sentCheck">Check and move to Dead leads</button>
+      <small>Looks up the ${plural(list.length, 'business', 'businesses')} shown. Any no longer on the pile go to your Dead leads, tagged Deleted.</small>
+    </div>` : '';
+  el.innerHTML = takeBar + checkBar + `<div class="rows">${list.map(b => bizRow(b)).join('')}</div>`
     + (board.more && !t ? `<div class="more-row"><button class="btn ghost" id="bMore" ${board.loading ? 'disabled' : ''}>${board.loading ? 'Loading…' : `Load ${PAGE} more`}</button></div>` : '');
   const more = $('bMore');
   if(more) more.onclick = () => loadRows(false);
@@ -1329,6 +1335,8 @@ function paintRows(){
 }
 
 function wireRows(el){
+  const sc = el.querySelector('#sentCheck');
+  if(sc) sc.onclick = () => checkSent(sc);
   el.querySelectorAll('[data-take]').forEach(b => b.onclick = () => takeBackOne(b.dataset.take));
   const tb = el.querySelector('#takeAllGo');
   if(tb) tb.onclick = () => takeBackAll($('takeAllWho').value);
@@ -1816,6 +1824,41 @@ async function requeue(items, act){
       : `Stopped partway: ${done.toLocaleString()} went back. Try again for the rest.`);
   }
   return done;
+}
+
+// "Sent to pile" businesses whose lead was deleted in Relay: move them to Dead leads, tagged Deleted.
+async function checkSent(btn){
+  const rows = board.rows.filter(b => b.stage === 'sent');
+  if(!rows.length) return;
+  btn.disabled = true; btn.textContent = 'Checking…';
+  try{
+    const gone = [];
+    for(const b of rows){
+      if(!b.leadId){ gone.push(b); continue; }
+      const snap = await FB.getDoc(FB.doc(db, 'leads', b.leadId));
+      if(!snap.exists()) gone.push(b);
+    }
+    if(!gone.length){ toast('All of these are still on the pile.'); btn.disabled = false; btn.textContent = 'Check and move to Dead leads'; return; }
+    if(!confirm(`${plural(gone.length, 'business', 'businesses')} ${gone.length === 1 ? 'is' : 'are'} no longer on the pile:\n\n${gone.slice(0, 8).map(b => '• ' + b.name).join('\n')}${gone.length > 8 ? '\n…' : ''}\n\nMove to Dead leads, tagged Deleted?`)){
+      btn.disabled = false; btn.textContent = 'Check and move to Dead leads'; return;
+    }
+    for(let i = 0; i < gone.length; i += WRITE_CHUNK){
+      const wb = FB.writeBatch(db);
+      gone.slice(i, i + WRITE_CHUNK).forEach(b => wb.update(FB.doc(db, 'biz', b.id), {
+        stage: 'graveyard', assignedTo: null, deadBy: b.sentBy || null, deadReason: 'deleted',
+        graveyardAt: FB.serverTimestamp(),
+        history: (b.history || []).concat([{ at: Date.now(), by: me.id, act: 'deleted from the pile' }])
+      }));
+      await wb.commit();
+    }
+    toast(`${plural(gone.length, 'business', 'businesses')} moved to Dead leads.`);
+    graveTotal = null;
+    loadRows(true); loadCounts();
+  }catch(e){
+    console.error(e);
+    toast('Couldn’t finish the check — try again.');
+    btn.disabled = false; btn.textContent = 'Check and move to Dead leads';
+  }
 }
 
 // Take back one business from a fieldworker (from the state board).

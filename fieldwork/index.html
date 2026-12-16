@@ -1504,6 +1504,7 @@ async function loadOutcomes(){
     const ev = [];
     deadSnap.docs.forEach(d => {
       const b = d.data();
+      if(b.deadReason === 'deleted') return;
       const k = ['wrong_number', 'not_interested', 'closed'].includes(b.deadReason) ? b.deadReason : 'dead_other';
       ev.push({ side:'fw', k, at:ms(b.deadAt), emp:ocId(b.stage === 'graveyard' ? b.deadBy : b.assignedTo), state:b.state || '' });
     });
@@ -1928,7 +1929,19 @@ async function removeLead(id){
   const l = leads.find(x => x.id === id);
   if(!l || !canDelete(l)){ toast("That one isn\u2019t yours to delete."); return; }
   try{
-    await FB.deleteDoc(FB.doc(db, 'leads', id));
+    // A lead that came from the Ledger leaves the pile, and its business goes
+    // to the owner's Dead leads tagged "Deleted", so it never sits stuck as "sent".
+    const wb = FB.writeBatch(db);
+    wb.delete(FB.doc(db, 'leads', id));
+    if(l.bizId){
+      const bizRef = FB.doc(db, 'biz', l.bizId);
+      const biz = await FB.getDoc(bizRef);
+      if(biz.exists()) wb.update(bizRef, {
+        stage:'graveyard', assignedTo:null, deadBy:l.addedByName || null, deadReason:'deleted',
+        graveyardAt:FB.serverTimestamp(), history:hist('deleted from the pile')
+      });
+    }
+    await wb.commit();
     openThreads.delete(id);
     confirming.delete(id);
     toast(`${l.venue} deleted.`);
@@ -2764,7 +2777,7 @@ function card(l){
 
   const delBtn = !canDelete(l) ? ''
     : confirming.has(l.id)
-      ? `<span class="del-ask">Delete for good?
+      ? `<span class="del-ask">${l.bizId ? 'Delete? It moves to Dead leads in the Ledger.' : 'Delete for good?'}
            <button class="del-yes" data-act="delyes" data-id="${l.id}">Yes, delete</button>
            <button class="del-no" data-act="delno" data-id="${l.id}">Keep it</button>
          </span>`
