@@ -390,6 +390,42 @@
   .nav a,#signOut{white-space:nowrap}
   @media (max-width:640px){ .nav{gap:6px} .nav a{padding:0 11px;font-size:12.5px} #signOut{padding:0 11px;font-size:12.5px} }
 
+
+/* ═══════════ FINAL LAYOUT (matches the Obsidian CRM design) ═══════════ */
+#app:not(.hidden){display:grid;grid-template-columns:84px minmax(0,1fr);min-height:100vh}
+#app > .appbar{grid-column:2;grid-row:1}
+#app > .wrap{grid-column:2;grid-row:2}
+.rail{grid-column:1;grid-row:1 / span 2;position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 0 28px;box-sizing:border-box;z-index:61}
+.rail .logo{width:46px;height:46px;border-radius:50%;flex:none;margin-bottom:42px;
+  background:#151515 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A3A796' stroke-width='1.8'%3E%3Cpath d='M12 2 21 7v10l-9 5-9-5V7z'/%3E%3Cpath d='M12 2v20M3 7l9 5 9-5'/%3E%3C/svg%3E") center/20px no-repeat}
+.rail a,.rail button{width:46px;height:46px;border-radius:50%;border:1px solid #fff;background:#F5F5F6;display:flex;align-items:center;justify-content:center;color:#151515;flex:none;cursor:pointer;padding:0}
+.rail a:hover,.rail button:hover{background:#fff}
+.rail a.on{background:#151515;border-color:#151515;color:#A3A796}
+.rail svg{width:18px;height:18px}
+.rail .gap{flex:1}
+.appbar{height:auto;padding:22px 32px 14px 4px;flex-wrap:wrap;background:rgba(232,233,235,.88)}
+.appbar::before{display:none}
+.crumbs{order:3;flex:1 1 100%}
+.crumbs:empty{display:none}
+.nav{margin-left:0}
+.nav a{height:44px;gap:8px}
+.nav a svg{width:16px;height:16px;flex:none}
+.wrap{max-width:1240px;margin:0;padding:8px 32px 60px 4px}
+.appbar{background:rgba(236,237,239,.82)}
+#signOut{height:44px}
+@media (max-width:760px){
+  .appbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(232,233,235,.96)}
+  #app:not(.hidden){display:block}
+  .rail{display:none}
+  .appbar{padding:14px 14px 10px}
+  .appbar::before{display:block}
+  .nav{position:fixed;left:12px;right:12px;bottom:14px;z-index:70;justify-content:space-between;gap:4px;background:#151515;border-radius:999px;padding:7px;box-shadow:0 12px 30px rgba(0,0,0,.28)}
+  .nav a{flex:1;justify-content:center;background:transparent;border-color:transparent;color:#C9D3EA;height:44px}
+  .nav a:hover{background:transparent;color:#fff}
+  .nav a.on{background:#818576;border-color:#818576;color:#151515}
+  .wrap{padding-bottom:110px}
+}
+
 </style>
 </head>
 <body>
@@ -418,12 +454,13 @@
 
 <!-- ══════════ APP ══════════ -->
 <div class="hidden" id="app">
+  <nav class="rail" aria-label="Shortcuts"><span class="logo" aria-hidden="true"></span><a href="#/" data-r="home" title="Overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></a><a href="#/states" data-r="states" title="States"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></a><a href="#/dead" data-r="dead" title="Dead leads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg></a><span class="gap"></span><button type="button" id="rOut" title="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg></button></nav>
   <div class="appbar">
     <div class="crumbs" id="crumbs"></div>
     <nav class="nav">
-      <a href="#/" id="navHome">Overview</a>
-      <a href="#/states" id="navStates">States</a>
-      <a href="#/dead" id="navDead">Dead leads</a>
+      <a href="#/" id="navHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Overview</a>
+      <a href="#/states" id="navStates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>States</a>
+      <a href="#/dead" id="navDead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg>Dead leads</a>
     </nav>
     <div class="appbar-right">
       <span class="who" id="who"></span>
@@ -2136,6 +2173,17 @@ window.addEventListener('fb-failed', () => {
     <b style="display:block;color:var(--text);font-size:17px;margin-bottom:6px">Can’t reach Firebase</b>
     Open this page over <code>http://</code> or <code>https://</code>, not straight off the disk, and check your connection.</div>`;
 });
+
+// ── Left icon rail (new layout) ──
+(function(){
+  function sync(){
+    const h = location.hash || '#/';
+    const k = h.startsWith('#/dead') ? 'dead' : (h.startsWith('#/state') ? 'states' : 'home');
+    document.querySelectorAll('.rail a').forEach(a => a.classList.toggle('on', a.dataset.r === k));
+  }
+  window.addEventListener('hashchange', sync); sync();
+  document.getElementById('rOut').onclick = () => document.getElementById('signOut').click();
+})();
 </script>
 </body>
 </html>

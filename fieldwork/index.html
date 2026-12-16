@@ -929,6 +929,78 @@ input[type=text],input[type=tel],input[type=email],input[type=date],input[type=p
 }
 @media (max-width:600px){.tabs{border-radius:22px}}
 
+
+/* ═══════════ FINAL LAYOUT (matches the Obsidian CRM design) ═══════════
+   Icon rail on the left, black pill tabs across the top, search and the
+   name chip on the right. On phones the tabs become the dark bottom bar. */
+#app:not(.hidden){display:grid;grid-template-columns:84px minmax(0,1fr);min-height:100vh}
+#app > .bar{grid-column:2;grid-row:1}
+#app > .wrap{grid-column:2;grid-row:2}
+.rail{grid-column:1;grid-row:1 / span 2;position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 0 28px;box-sizing:border-box;z-index:41}
+.rail .logo{width:46px;height:46px;border-radius:50%;flex:none;margin-bottom:42px;
+  background:#151515 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A3A796' stroke-width='1.8'%3E%3Cpath d='M12 2 21 7v10l-9 5-9-5V7z'/%3E%3Cpath d='M12 2v20M3 7l9 5 9-5'/%3E%3C/svg%3E") center/20px no-repeat}
+.rail button{width:46px;height:46px;border-radius:50%;border:1px solid #fff;background:#F5F5F6;display:flex;align-items:center;justify-content:center;color:#151515;flex:none}
+.rail button:hover{background:#fff}
+.rail button.on{background:#151515;border-color:#151515;color:#A3A796}
+.rail button svg{width:18px;height:18px}
+.rail .gap{flex:1}
+
+.bar{position:sticky;top:0;height:auto;min-height:0;flex-wrap:wrap;gap:8px;padding:22px 32px 14px 4px;background:rgba(232,233,235,.88)}
+.mark{display:none}
+.bar .tabs{display:flex;flex-wrap:wrap;gap:8px;background:none;border:0;padding:0;margin:0;order:1}
+.bar .tab{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:999px;background:#F5F5F6;border:1px solid #fff;color:#151515;font-size:14px;font-weight:500;box-shadow:none;flex:none}
+.bar .tab:hover{background:#fff;color:#151515}
+.bar .tab.on{background:#151515;border-color:#151515;color:#fff}
+.bar .tab b{background:var(--blue);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:600;min-width:0}
+.bar .tab.on b{background:var(--blue);color:#fff}
+.bar .tab::before{content:"";width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/16px no-repeat;mask:var(--ic) center/16px no-repeat}
+.tab[data-t=batch],.tab[data-t=pool]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'/%3E%3C/svg%3E")}
+.tab[data-t=all],.tab[data-t=board]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='3' y='3' width='7' height='7' rx='2'/%3E%3Crect x='14' y='3' width='7' height='7' rx='2'/%3E%3Crect x='3' y='14' width='7' height='7' rx='2'/%3E%3Crect x='14' y='14' width='7' height='7' rx='2'/%3E%3C/svg%3E")}
+.tab[data-t=new],.tab[data-t=mine]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M4 12h12m-4-5 5 5-5 5M20 4v16'/%3E%3C/svg%3E")}
+.tab[data-t=picked],.tab[data-t=people]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.6'/%3E%3C/svg%3E")}
+.tab[data-t=sold]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z'/%3E%3C/svg%3E")}
+.tab[data-t=dead]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14'/%3E%3C/svg%3E")}
+.tab[data-t=stale],.tab[data-t=hours]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
+.tab[data-t=outcomes]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M12 3a9 9 0 1 0 9 9h-9z'/%3E%3C/svg%3E")}
+.tab[data-t=access]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z'/%3E%3Ccircle cx='12' cy='9' r='2.5'/%3E%3C/svg%3E")}
+.bar-right{order:2;margin-left:auto;gap:8px}
+.bar .find{order:0;flex:0 1 240px;min-width:180px;max-width:280px;margin:0}
+.bar .find input{height:44px;border-radius:999px;background:#F5F5F6;border:1px solid #fff}
+.who,body.c-role .who,body.a-role .who{height:44px}
+#leave{height:44px}
+.wrap{padding:8px 32px 60px 4px;max-width:none;margin:0}
+.list-head.emptied{display:none}
+.split{gap:16px}
+.split-list{padding:10px}
+.split-list .list{gap:10px}
+
+/* buttons exactly as the design */
+.btn.dead,.lead-actions .btn.dead{background:#FCE7DC;border-color:#FCE7DC;color:#9A3D12;margin-left:0}
+.btn.dead:hover{background:#F8D9C8;border-color:#F8D9C8;color:#9A3D12}
+.btn[data-act=claim]{background:#151515;color:#fff;border-color:#151515}
+.btn[data-act=claim]:hover{background:#2a2a2a;color:#fff}
+.lead-actions .btn{height:44px;padding:0 18px}
+.lead-wa{background:#fff;border-color:var(--line)}
+.card h2{font-size:17px;font-weight:500}
+.today-grid div{background:#fff;border:1px solid var(--line);border-radius:16px}
+.today-grid b{font-weight:300;font-size:26px}
+
+@media (max-width:760px){
+  .bar{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(232,233,235,.96)}
+  #app:not(.hidden){display:block}
+  .rail{display:none}
+  .bar{padding:14px 14px 10px;align-items:flex-start}
+  .bar::before{content:"";width:44px;height:44px;border-radius:50%;flex:none;background:#151515 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A3A796' stroke-width='1.8'%3E%3Cpath d='M12 2 21 7v10l-9 5-9-5V7z'/%3E%3Cpath d='M12 2v20M3 7l9 5 9-5'/%3E%3C/svg%3E") center/20px no-repeat}
+  .bar-right{flex:1;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+  .bar .find{order:3;flex:1 1 100%;max-width:none;min-width:0}
+  .bar .tabs{position:fixed;left:12px;right:12px;bottom:14px;z-index:60;flex-wrap:nowrap;overflow-x:auto;gap:4px;background:#151515;border-radius:999px;padding:7px;box-shadow:0 12px 30px rgba(0,0,0,.28);scrollbar-width:none}
+  .bar .tabs::-webkit-scrollbar{display:none}
+  .bar .tab{background:transparent;border-color:transparent;color:#C9D3EA;height:44px;padding:0 14px}
+  .bar .tab.on{background:#818576;border-color:#818576;color:#151515}
+  .wrap{padding:8px 14px 120px}
+}
+
+body.prof-open .bar .tabs,body.prof-open .bar .find{display:none}
 </style>
 </head>
 <body>
@@ -973,9 +1045,10 @@ input[type=text],input[type=tel],input[type=email],input[type=date],input[type=p
 
 <!-- ══════ APP ══════ -->
 <div class="hidden" id="app">
+  <nav class="rail" id="rail" aria-label="Shortcuts"><span class="logo" aria-hidden="true"></span><button type="button" class="on" id="rHome" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></button><button type="button" id="rAdd" title="Add a lead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="rFind" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button type="button" id="rMe" title="My profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></button><span class="gap"></span><button type="button" id="rOut" title="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg></button></nav>
   <header class="bar">
     <div class="mark" id="mark">Relay</div>
-    <div class="bar-right">
+    <div class="bar-right" id="barRight">
       <button type="button" class="who" id="who"></button>
       <button class="link" id="leave">Sign out</button>
     </div>
@@ -1813,8 +1886,11 @@ function enter(){
   // Fieldwork and Second Leg get a left panel beside the list (the add form,
   // or the next venue to ring); the owner keeps the single column.
   const split = true;
-  if(split) $('listHead').append($('tabs'), $('find'));
-  else      $('barRow').append($('tabs'), $('find'));
+  // New layout: tabs sit in the top bar as pills, search beside the name chip.
+  document.querySelector('.bar').insertBefore($('tabs'), $('barRight'));
+  $('barRight').prepend($('find'));
+  $('listHead').classList.add('emptied');
+  railSync();
   $('barRow').classList.toggle('hidden', split);
   $('panel').classList.toggle('hidden', split);
   $('split').classList.toggle('hidden', !split);
@@ -3516,6 +3592,31 @@ if(forcedRole){
   // Nothing is painted here on purpose: the boot screen stays up until
 // onAuthStateChanged says whether there's a session to restore.
 }
+
+// ── Left icon rail (new layout) ──
+function railSync(){
+  const prof = document.body.classList.contains('prof-open');
+  const r = id => document.getElementById(id);
+  if(!r('rail')) return;
+  r('rHome').classList.toggle('on', !prof);
+  r('rMe').classList.toggle('on', prof);
+  r('rAdd').style.display = (me && me.role === 'finder') ? '' : 'none';
+  r('rMe').style.display = (me && me.role !== 'admin') ? '' : 'none';
+}
+(function(){
+  const r = id => document.getElementById(id);
+  r('rHome').onclick = () => { if(document.body.classList.contains('prof-open')) closeProfile(); window.scrollTo({top:0,behavior:'smooth'}); railSync(); };
+  r('rAdd').onclick = () => {
+    if(document.body.classList.contains('prof-open')) closeProfile();
+    const v = document.getElementById('fVenue');
+    if(v){ v.scrollIntoView({behavior:'smooth',block:'center'}); v.focus(); }
+    railSync();
+  };
+  r('rFind').onclick = () => { if(document.body.classList.contains('prof-open')) closeProfile(); const f = document.getElementById('findInput'); f.focus(); railSync(); };
+  r('rMe').onclick = () => { openProfile(false); railSync(); };
+  r('rOut').onclick = () => document.getElementById('leave').click();
+  new MutationObserver(railSync).observe(document.body, {attributes:true, attributeFilter:['class']});
+})();
 </script>
 </body>
 </html>
