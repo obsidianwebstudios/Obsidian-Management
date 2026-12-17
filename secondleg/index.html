@@ -1249,6 +1249,17 @@ body.prof-open .bar .tabs,body.prof-open .bar .find{display:none}
 @media (max-width:1100px){ .v2-pg{grid-template-columns:1fr} .v2-g4{grid-template-columns:1fr 1fr} }
 @media (max-width:760px){ .v2-g4{grid-template-columns:1fr 1fr;gap:10px} .v2-bigav{width:76px;height:76px;font-size:24px} .v2-nm{font-size:30px} .v2-prof-hero{min-height:0;gap:18px} .v2-idc{gap:16px} }
 
+/* sent on page */
+.v2-gso{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr);gap:16px;align-items:start}
+.v2-st.bl{background:#EEF2FE;color:var(--bl)}
+.v2-st.won{background:var(--o);color:#151515}
+.v2-nb{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid var(--ln);font:500 12.5px 'Inter Tight',system-ui,sans-serif;cursor:pointer;color:#151515}
+.v2-nb svg{width:14px;height:14px}
+.v2-nb.on{background:#151515;border-color:#151515;color:#fff}
+.v2-so tr.v2-notes td{background:#fff;border-radius:0 0 16px 16px}
+@media (max-width:1100px){ .v2-gso{grid-template-columns:1fr} }
+@media (max-width:760px){ .v2-so th:nth-child(2),.v2-so td:nth-child(2),.v2-so th:nth-child(3),.v2-so td:nth-child(3),.v2-so th:nth-child(4),.v2-so td:nth-child(4){display:none} .v2-so tr.v2-notes td{display:table-cell} }
+
 /* top bar like the design: logo in the bar, chip + avatar on the right */
 .bar::before{content:"";width:46px;height:46px;border-radius:50%;flex:none;background:#151515 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A3A796' stroke-width='1.8'%3E%3Cpath d='M12 2 21 7v10l-9 5-9-5V7z'/%3E%3Cpath d='M12 2v20M3 7l9 5 9-5'/%3E%3C/svg%3E") center/20px no-repeat;order:0}
 .rail .logo{display:none}
@@ -3990,7 +4001,7 @@ const V2I = {
   pipe:'<path d="M4 12h12m-4-5 5 5-5 5M20 4v16"/>', arrow:'<path d="M7 17 17 7M8 7h9v9"/>',
   chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   pin:'<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
-  pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/>', trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',
+  note:'<path d="M4 5h16v11H9l-5 4z"/>', pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/>', trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   call:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'
 };
@@ -4007,7 +4018,7 @@ const v2day = v => { const t = ms(v); return t ? istDay(t) === istDay(Date.now()
 /* which tabs get the new screen */
 function v2On(){
   if(!me || tab === 'profile') return false;
-  if(me.role === 'finder') return tab === 'batch' || tab === 'retry' || tab === 'req';
+  if(me.role === 'finder') return tab === 'batch' || tab === 'retry' || tab === 'req' || tab === 'all';
   if(me.role === 'closer') return tab === 'pool';
   return tab === 'overview' || tab === 'people';
 }
@@ -4029,7 +4040,7 @@ function v2Render(){
   if(!v2On()) return;
   if(v2Busy()) return;
   const v = $('v2');
-  if(me.role === 'finder') v.innerHTML = v2Field();
+  if(me.role === 'finder') v.innerHTML = tab === 'all' ? v2SentOn() : v2Field();
   else if(me.role === 'closer') v.innerHTML = v2Pool();
   else v.innerHTML = tab === 'people' ? v2Staff() : v2Overview();
   v2Wire(v);
@@ -4148,6 +4159,73 @@ function v2Field(){
       <div class="v2-fps">${fp('all', `All ${total}`)}${fp('todo', `Not called ${notCalled.length}`)}${fp('retry', `Retry ${retry.length}`)}</div></div>
     <div class="v2-scroll">${rows.length ? `<table class="v2-t"><thead><tr><th style="width:56px">#</th><th>Business</th><th>Phone</th><th>Status</th></tr></thead><tbody>${tr}</tbody></table>`
       : `<p class="v2-dim v2-pad">${term ? 'No business here with that name or number.' : v2Filter === 'retry' ? 'No retries. Businesses you mark “No answer” show up here.' : 'Your batch is empty.'}</p>`}</div>
+  </div>`;
+}
+
+/* ─────────────────────────── FIELDWORK: SENT ON ─────────────────────────── */
+let v2soF = 'all', v2soN = 20;
+const v2soOpen = new Set();
+const V2_SO = { new:['Waiting on the pile', ''], claimed:['Being called', 'dk'], no_answer:['No answer', 'dash'], call_back:['Call back', 'bl'],
+  interested:['Interested', 'ol'], sold:['Sold', 'won'], declined:['Not interested', 'pe'] };
+const V2_SOF = [['all', 'All', () => true], ['new', 'Waiting', l => l.status === 'new'], ['claimed', 'Being called', l => l.status === 'claimed' || l.status === 'no_answer'],
+  ['call_back', 'Call back', l => l.status === 'call_back'], ['interested', 'Interested', l => l.status === 'interested'], ['sold', 'Sold', l => l.status === 'sold'], ['declined', 'Not interested', l => l.status === 'declined']];
+function v2SentOn(){
+  const my = mineF().slice().sort((a, b) => ms(b.addedAt) - ms(a.addedAt));
+  const n = my.length, waiting = my.filter(l => l.status === 'new').length, picked = n - waiting;
+  const sold = my.filter(l => l.status === 'sold').length, inter = my.filter(l => l.status === 'interested').length;
+  const week = my.filter(l => Date.now() - ms(l.addedAt) < 7 * 86400000).length, today = my.filter(l => v2day(l.addedAt)).length;
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const f = V2_SOF.find(x => x[0] === v2soF) || V2_SOF[0];
+  let list = matchTerm(my.filter(f[2]));
+  const shown = list.slice(0, v2soN);
+  const rows = shown.map(l => {
+    const st = V2_SO[l.status] || [l.status, ''], th = l.thread || [], open = v2soOpen.has(l.id);
+    return `<tr><td><b>${esc(l.venue)}</b><small>${esc(l.address || '')}</small></td><td class="mono">${esc(l.phone || '')}</td>
+      <td>${esc(ago(l.addedAt))}</td><td>${l.claimedByName ? esc(v2first(l.claimedByName)) : '—'}</td>
+      <td><span class="v2-st ${st[1]}">${st[0]}${l.status === 'no_answer' && l.tries ? ' ×' + l.tries : ''}</span></td>
+      <td><button class="v2-nb ${open ? 'on' : ''}" data-v="notes" data-id="${l.id}" aria-label="Notes">${v2svg('note')}${th.length}</button></td></tr>
+      ${open ? `<tr class="v2-notes"><td colspan="6"><div class="v2-fn">${th.length ? th.map(m => `<small>${m.role === 'finder' ? 'You' : esc(v2first(m.author))} · ${esc(ago(m.at))}</small><p>${esc(m.text)}</p>`).join('') : '<small>No notes yet.</small>'}</div>
+        <div class="v2-say"><input class="v2-in" id="v2SoSay_${l.id}" placeholder="Add a note for the caller…"><button class="v2-btn" data-v="sosay" data-id="${l.id}">Save note</button></div></td></tr>` : ''}`;
+  }).join('');
+  const parts = [['Sold', sold, '#151515'], ['Interested', inter, '#A3A796'], ['Call back', my.filter(l => l.status === 'call_back').length, '#2F6BFF'],
+    ['Not interested', my.filter(l => l.status === 'declined').length, '#E0662F'], ['Waiting / calling', my.filter(l => ['new', 'claimed', 'no_answer'].includes(l.status)).length, '#E2E3E6']];
+  let acc = 0;
+  const grad = n ? parts.map(p => { const a = acc; acc += p[1] / n * 100; return `${p[2]} ${a}% ${acc}%`; }).join(',') : '#E2E3E6 0 100%';
+  const used = Math.min(usedToday(), DAILY_BATCHES);
+  const segs = Math.min(n, 12);
+  return `
+  <div class="v2-head">
+    <div><h1 class="v2-h1">Sent on <span class="v2-soft">· ${v2k(n)} lead${n === 1 ? '' : 's'}</span></h1>
+      <p class="v2-sub">Businesses you sent to Second Leg, and what the callers did with them</p></div>
+    <div class="v2-acts"><label class="v2-search">${v2svg('search')}<input id="v2SoFind" placeholder="Search name or number…" value="${esc(term)}"></label></div>
+  </div>
+  <div class="v2-g3b">
+    <div class="v2-hero"><span class="v2-glass"></span><span class="v2-glass b"></span>
+      <small>Sent to Second Leg</small><div class="v2-big">${v2k(n)}<em>leads</em></div>
+      <small>${week} this week · ${today} today</small>${v2bars(pct(picked, n), pct(picked, n) + '% picked up')}</div>
+    <div class="v2-card"><div class="v2-cap2"><small>Picked up by Second Leg</small><button class="v2-go" data-v="sof" data-k="claimed" aria-label="Show being called">${v2svg('arrow')}</button></div>
+      <div class="v2-mid">${v2k(picked)}<em>/${v2k(n)}</em></div><small class="v2-dim">${waiting} still waiting on the pile</small>
+      <div class="v2-segs">${Array.from({ length: Math.max(segs, 1) }, (_, i) => `<i class="${n && i < Math.round(picked / n * Math.max(segs, 1)) ? 'on' : ''}"></i>`).join('')}</div></div>
+    <div class="v2-card dark"><div class="v2-cap2"><small>Sold from your leads</small><button class="v2-go w" data-v="sof" data-k="sold" aria-label="Show sold">${v2svg('arrow')}</button></div>
+      <div class="v2-mid">${String(sold).padStart(2, '0')}</div><small>${inter} more ${inter === 1 ? 'is' : 'are'} interested</small>
+      <span class="v2-chip">${pct(sold, n)}% of what you sent</span></div>
+  </div>
+  <div class="v2-gso">
+    <div class="v2-card"><div class="v2-cap">${v2ico('db')}<h3>Your leads</h3></div>
+      <div class="v2-fps">${V2_SOF.map(([k, l, fn]) => `<button class="v2-fp ${v2soF === k ? 'on' : ''}" data-v="sof" data-k="${k}">${l} ${my.filter(fn).length}</button>`).join('')}</div>
+      <div class="v2-scroll">${!ready ? '<div class="v2-skel" style="height:200px"></div>' : shown.length
+        ? `<table class="v2-t v2-so"><thead><tr><th>Business</th><th>Phone</th><th>Sent</th><th>Caller</th><th>Status</th><th>Notes</th></tr></thead><tbody>${rows}</tbody></table>`
+        : `<p class="v2-dim v2-pad">${term ? 'No lead here with that name or number.' : n ? 'Nothing in this group.' : 'Nothing from you yet. Businesses you send to the pile from your batch show up here.'}</p>`}</div>
+      ${list.length ? `<div class="v2-row" style="justify-content:space-between"><small class="v2-dim">Showing ${shown.length} of ${list.length}</small>${list.length > shown.length ? '<button class="v2-btn sm" data-v="somore">Show more</button>' : ''}</div>` : ''}
+    </div>
+    <div class="v2-stack">
+      <div class="v2-card"><div class="v2-cap">${v2ico('pie')}<h3>What happened</h3><small class="v2-dim">All time</small></div>
+        <div class="v2-donut-wrap"><div class="v2-donut" style="background:conic-gradient(${grad})"><span>${pct(sold, n)}%<small>sold</small></span></div>
+          <div class="v2-legend">${parts.map(p => `<div><i style="background:${p[2]}"></i><span>${p[0]}</span><b>${pct(p[1], n)}%</b></div>`).join('')}</div></div></div>
+      <div class="v2-card dark"><div class="v2-cap2"><small>Need more to call?</small><button class="v2-go w" data-v="tab" data-k="req" aria-label="Request data">${v2svg('arrow')}</button></div>
+        <div class="v2-mid">${used}<em style="color:#B8BAB0">/${DAILY_BATCHES}</em></div><small>batches used today · ${BATCH_SIZE} businesses each</small>
+        <button class="v2-btn ol wide" data-v="tab" data-k="req" style="margin-top:8px">Request ${BATCH_SIZE} more</button></div>
+    </div>
   </div>`;
 }
 
@@ -4509,6 +4587,8 @@ function v2Wire(root){
   on('v2PState', 'onchange', e => { v2PoolState = e.target.value; v2Render(); });
   on('v2Range', 'onchange', e => { v2ocRange = e.target.value; v2Render(); });
   on('v2StFind', 'oninput', e => { v2stFind = e.target.value; const pos = e.target.selectionStart; v2Render(); const n = $('v2StFind'); if(n){ n.focus(); n.setSelectionRange(pos, pos); } });
+  on('v2SoFind', 'oninput', e => { term = e.target.value.trim(); $('findInput').value = term; $('findClear').classList.toggle('hidden', !term); const pos = e.target.selectionStart; v2Render(); const n = $('v2SoFind'); if(n){ n.focus(); n.setSelectionRange(pos, pos); } });
+  root.querySelectorAll('[id^="v2SoSay_"]').forEach(i => i.onkeydown = e => { if(e.key === 'Enter'){ const b = root.querySelector(`[data-v="sosay"][data-id="${i.id.slice(8)}"]`); if(b) b.click(); } });
   on('v2Find', 'onkeydown', e => { if(e.key === 'Enter'){ term = e.target.value.trim(); $('findInput').value = term; $('findClear').classList.toggle('hidden', !term); tab = 'board'; draw(); } });
   root.querySelectorAll('[data-v]').forEach(el => el.addEventListener('click', ev => {
     const v = el.dataset.v, id = el.dataset.id, k = el.dataset.k;
@@ -4530,6 +4610,10 @@ function v2Wire(root){
     if(v === 'side'){ v2Side = k; v2Render(); return; }
     if(v === 'rng'){ v2stRange = k; v2Render(); return; }
     if(v === 'who'){ term = k; $('findInput').value = k; $('findClear').classList.remove('hidden'); tab = 'board'; draw(); window.scrollTo({ top:0 }); return; }
+    if(v === 'sof'){ v2soF = k; v2soN = 20; v2Render(); return; }
+    if(v === 'somore'){ v2soN += 20; v2Render(); return; }
+    if(v === 'notes'){ v2soOpen.has(id) ? v2soOpen.delete(id) : v2soOpen.add(id); v2Render(); const i = $('v2SoSay_' + id); if(i) i.focus(); return; }
+    if(v === 'sosay'){ const i = $('v2SoSay_' + id); const t = i ? i.value.trim() : ''; if(!t) return; i.value = ''; i.blur(); post(id, t); return; }
     if(v === 'later'){ v2Alert++; v2Render(); return; }
   }));
 }
