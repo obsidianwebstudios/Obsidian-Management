@@ -949,6 +949,10 @@ body.f-role #rFind{display:none !important}
 :is(body.f-role,body.c-role) .v2-head > div > .v2-sub{display:none}
 :is(body.f-role,body.c-role) .v2-head > div:has(> .v2-sub) > .v2-h1{margin-top:26px}
 
+/* Overview title: a little higher and a little bigger */
+h1.ovt{margin-top:10px !important;font-size:52px !important}
+@media (max-width:760px){h1.ovt{font-size:38px !important;margin-top:6px !important}}
+
 /* ── Glass hover on arrow boxes ── */
 .gx-card{position:relative;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease}
 .gx-card.gx-on{transform:translateY(-10px) scale(1.15);z-index:6;box-shadow:0 34px 60px -20px rgba(20,20,20,.4)}
@@ -1618,7 +1622,7 @@ function renderOverview(){
 
   $('view').innerHTML = `
     <div class="ov-top">
-      <div><h1 class="ov-h1" style="margin-top:27px">Overview</h1></div>
+      <div><h1 class="ov-h1 ovt">Overview</h1></div>
       <div class="ov-actions"><a class="ov-pill" href="#/dead">Dead leads</a><a class="ov-pill dk" href="#/states">Open states</a></div>
     </div>
     <div class="ov-r1">

@@ -1365,6 +1365,10 @@ body.f-role #rFind{display:none !important}
 :is(body.f-role,body.c-role) .v2-head > div > .v2-sub{display:none}
 :is(body.f-role,body.c-role) .v2-head > div:has(> .v2-sub) > .v2-h1{margin-top:26px}
 
+/* Overview title: a little higher and a little bigger */
+h1.ovt{margin-top:10px !important;font-size:52px !important}
+@media (max-width:760px){h1.ovt{font-size:38px !important;margin-top:6px !important}}
+
 /* ── Glass hover on arrow boxes ── */
 .gx-card{position:relative;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease}
 .gx-card.gx-on{transform:translateY(-10px) scale(1.15);z-index:6;box-shadow:0 34px 60px -20px rgba(20,20,20,.4)}
@@ -4781,7 +4785,7 @@ function v2Overview(){
 
   return `
   <div class="v2-head">
-    <div><h1 class="v2-h1" style="margin-top:26px">Overview</h1></div>
+    <div><h1 class="v2-h1 ovt">Overview</h1></div>
     <div class="v2-acts"><label class="v2-search">${v2svg('search')}<input id="v2Find" placeholder="Search businesses, phone…" value="${esc(term)}"></label>
       <select id="v2Range" class="v2-sel pill"><option value="month" ${v2ocRange === 'month' ? 'selected' : ''}>This month</option><option value="week" ${v2ocRange === 'week' ? 'selected' : ''}>This week</option><option value="all" ${v2ocRange === 'all' ? 'selected' : ''}>All time</option></select>
       <a class="v2-btn dk" href="../ledger/#/states">Upload batch</a></div>
