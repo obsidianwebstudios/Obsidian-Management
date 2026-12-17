@@ -2473,7 +2473,7 @@ async function setOutcome(id, status){
   try{
     await FB.updateDoc(FB.doc(db, 'leads', id), change);
     if(status === 'no_answer') toast(`No answer \u00d7${change.tries}. It stays with you \u2014 try again later.`);
-  }catch(e){ console.error('setOutcome', status, e); toast(v2Why(e)); }
+  }catch(e){ console.error('setOutcome', status, e); toast(v2Why(e, id)); }
 }
 
 // Only the finder who added a venue can delete it, and only while nobody has
@@ -4019,9 +4019,16 @@ function railSync(){
 const V2_SIGNED = Date.now();
 let v2WantProfile = false;
 // A plain-words reason for a failed save, with Firebase's own code at the end so it can be traced.
-function v2Why(e){
+function v2Why(e, id){
   const c = (e && e.code) || '';
-  if(c === 'permission-denied') return 'The database refused that change (permission-denied). Refresh the page and try again.';
+  if(c === 'permission-denied'){
+    // Say exactly who the database thinks is asking, and who holds the lead, so the cause is visible.
+    const u = FB.auth && FB.auth.currentUser, who = u && u.email ? u.email.split('@')[0].toUpperCase() : 'nobody';
+    const l = id ? leads.find(x => x.id === id) : null;
+    const held = l ? (l.claimedByName || 'nobody') : '?';
+    if(who !== me.name) return `Refused: this browser is now signed in as ${who}, not ${me.name}. Another tab of these sites signed in as someone else. Sign out and back in as ${me.name}.`;
+    return `The database refused that change (permission-denied). Signed in as ${who}; the lead is held by ${held}, status “${l ? l.status : '?'}”.`;
+  }
   if(c === 'unavailable') return 'No connection to the database. Check your internet and try again.';
   return `Couldn’t save that — try again. (${c || (e && e.message) || 'unknown error'})`;
 }
@@ -4790,8 +4797,8 @@ function v2Wire(root){
     if(v === 'claim'){ v2Sel = id; claim(id); return; }
     if(v === 'sel'){ v2Sel = id; v2Render(); if(innerWidth < 1100){ const c = document.querySelector('.v2-selside'); if(c) c.scrollIntoView({ behavior:'smooth', block:'start' }); } return; }
     if(v === 'out'){ setOutcome(id, k); return; }
-    if(v === 'rel'){ release(id).catch(e => { console.error('release', e); toast(v2Why(e)); }); return; }
-    if(v === 'say'){ const i = $('v2Say'); const t = i ? i.value.trim() : ''; if(!t) return; i.value = ''; i.blur(); post(id, t).then(() => toast('Note saved.')).catch(e => { console.error('note', e); toast(v2Why(e)); }); return; }
+    if(v === 'rel'){ release(id).catch(e => { console.error('release', e); toast(v2Why(e, id)); }); return; }
+    if(v === 'say'){ const i = $('v2Say'); const t = i ? i.value.trim() : ''; if(!t) return; i.value = ''; i.blur(); post(id, t).then(() => toast('Note saved.')).catch(e => { console.error('note', e); toast(v2Why(e, id)); }); return; }
     if(v === 'more'){ v2PoolAll = !v2PoolAll; v2Render(); return; }
     if(v === 'side'){ v2Side = k; v2Render(); return; }
     if(v === 'rng'){ v2stRange = k; v2Render(); return; }
@@ -4799,7 +4806,7 @@ function v2Wire(root){
     if(v === 'sof'){ v2soF = k; v2soN = 20; v2Render(); return; }
     if(v === 'somore'){ v2soN += 20; v2Render(); return; }
     if(v === 'notes'){ v2soOpen.has(id) ? v2soOpen.delete(id) : v2soOpen.add(id); v2Render(); const i = $('v2SoSay_' + id); if(i) i.focus(); return; }
-    if(v === 'sosay'){ const i = $('v2SoSay_' + id); const t = i ? i.value.trim() : ''; if(!t) return; i.value = ''; i.blur(); post(id, t).then(() => toast('Note saved.')).catch(e => { console.error('note', e); toast(v2Why(e)); }); return; }
+    if(v === 'sosay'){ const i = $('v2SoSay_' + id); const t = i ? i.value.trim() : ''; if(!t) return; i.value = ''; i.blur(); post(id, t).then(() => toast('Note saved.')).catch(e => { console.error('note', e); toast(v2Why(e, id)); }); return; }
     if(v === 'def'){ v2deF = k; v2Render(); return; }
     if(v === 'mif'){ v2miF[tab] = k; v2miN = 20; v2Render(); return; }
     if(v === 'mimore'){ v2miN += 20; v2Render(); return; }
