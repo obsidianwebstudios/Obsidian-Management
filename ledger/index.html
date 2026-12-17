@@ -964,6 +964,7 @@ body{background:linear-gradient(180deg,#A9B8CC 0,#C3CEDB 260px,#DCE2EA 560px,#EA
   .rail{pointer-events:none}
   .rail > *{pointer-events:auto}
 }
+.ov-soft{color:#6E7A96}
 
 /* ── Glass hover on arrow boxes ── */
 .gx-card{position:relative;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease}
@@ -1634,7 +1635,7 @@ function renderOverview(){
 
   $('view').innerHTML = `
     <div class="ov-top">
-      <div><h1 class="ov-h1 ovt">Overview</h1></div>
+      <div><h1 class="ov-h1 ovt">${(() => { const h = new Date().getHours(), p = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'; const f = ((me && nameOf(me.id)) || '').split(/\s+/)[0]; return `Good ${p}${f ? `, <span class="ov-soft">${esc(f)}</span>` : ''}`; })()}</h1></div>
       <div class="ov-actions"><a class="ov-pill" href="#/dead">Dead leads</a><a class="ov-pill dk" href="#/states">Open states</a></div>
     </div>
     <div class="ov-r1">

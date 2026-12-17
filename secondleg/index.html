@@ -1380,6 +1380,7 @@ body{background:linear-gradient(180deg,#A9B8CC 0,#C3CEDB 260px,#DCE2EA 560px,#EA
   .rail{pointer-events:none}
   .rail > *{pointer-events:auto}
 }
+.ov-soft{color:#6E7A96}
 
 /* ── Glass hover on arrow boxes ── */
 .gx-card{position:relative;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease}
@@ -1530,6 +1531,40 @@ body.fw-side #rHome.fw-on{background:#151515;border-color:#151515;color:#829EBB}
   body.c-role .bar .tab::before{display:none}
   body.c-role .bar .tab > svg{display:none}
 }
+body.ana-admin #rHome.on{background:#F5F5F6;border-color:#fff;color:#151515}
+body.ana-admin #rHome.ana-home{background:#151515;border-color:#151515;color:#829EBB}
+
+/* ── Support: headset button, message box, admin page ── */
+.rail .sup-rail{width:46px;height:46px;border-radius:50%;border:1px solid #fff;background:#F5F5F6;display:flex;align-items:center;justify-content:center;color:#151515;flex:none;cursor:pointer;padding:0;margin-bottom:12px}
+.rail .sup-rail:hover{background:#fff}
+.rail .sup-rail svg{width:18px;height:18px}
+.sup-back{position:fixed;inset:0;z-index:200;background:rgba(20,24,32,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;
+  opacity:0;pointer-events:none;transition:opacity .18s ease}
+.sup-back.on{opacity:1;pointer-events:auto}
+.sup-card{width:min(480px,100%);background:#fff;border-radius:28px;padding:22px;box-shadow:0 30px 80px -20px rgba(0,0,0,.35);font-family:'Inter Tight',system-ui,sans-serif;color:#151515;transform:translateY(10px);transition:transform .2s ease}
+.sup-back.on .sup-card{transform:none}
+.sup-top{display:flex;align-items:center;gap:12px}
+.sup-top > div{flex:1}.sup-top b{display:block;font-size:17px;font-weight:500}.sup-top small{display:block;font-size:12.5px;color:#7A7C74;margin-top:2px}
+.sup-ic{width:44px;height:44px;border-radius:50%;background:#EEF1F5;display:grid;place-items:center;flex:none}.sup-ic svg{width:19px;height:19px}
+.sup-x{width:38px;height:38px;border-radius:50%;border:0;background:#F3F3F4;cursor:pointer;font-size:14px}
+.sup-kinds{display:flex;gap:8px;margin:18px 0 12px;flex-wrap:wrap}
+.sup-kinds button{border:1px solid #E6E7E9;background:#F5F5F6;border-radius:999px;padding:9px 15px;font:500 13.5px 'Inter Tight',system-ui,sans-serif;cursor:pointer;color:#151515}
+.sup-kinds button.on{background:#151515;border-color:#151515;color:#fff}
+.sup-card textarea{width:100%;min-height:130px;box-sizing:border-box;border:1px solid #E6E7E9;border-radius:18px;padding:14px;font:400 14.5px 'Inter Tight',system-ui,sans-serif;resize:vertical;outline:none;background:#FAFAFB}
+.sup-card textarea:focus{border-color:#6B8CAE;background:#fff}
+.sup-foot{display:flex;align-items:center;gap:12px;margin-top:14px}
+.sup-foot small{flex:1;font-size:12.5px;color:#B4441B}
+.sup-send{border:0;background:#151515;color:#fff;border-radius:999px;padding:12px 26px;font:500 14px 'Inter Tight',system-ui,sans-serif;cursor:pointer}
+.sup-send:disabled{opacity:.6;cursor:default}
+.sup-page{gap:4px}
+.sup-row{display:flex;align-items:flex-start;gap:14px;padding:16px;border-radius:20px;background:#fff;margin-top:10px}
+.sup-row.done{opacity:.6}
+.v2-av.sm{width:40px;height:40px;font-size:12px;flex:none}
+.sup-body{flex:1;min-width:0}
+.sup-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sup-meta b{font-size:14.5px;font-weight:500}.sup-meta small{font-size:12px;color:#7A7C74}
+.sup-body p{margin:6px 0 0;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+@media (max-width:760px){.sup-row{flex-wrap:wrap}.sup-row .v2-btn{margin-left:54px}}
 
 </style>
 </head>
@@ -2397,7 +2432,7 @@ function enter(){
   // A refresh keeps you on the page you were on (remembered for this browser tab only).
   try{
     const saved = sessionStorage.getItem('relayTab:' + me.name);
-    const ok = { admin:['overview','board','people','stale','outcomes','access','hours'], closer:['pool','mine','fu','won'], finder:['batch','req','retry','dead','all'] }[me.role] || [];
+    const ok = { admin:['overview','board','people','stale','outcomes','access','hours','support'], closer:['pool','mine','fu','won'], finder:['batch','req','retry','dead','all'] }[me.role] || [];
     if(saved === 'profile') v2WantProfile = true;
     else if(ok.includes(saved)){ tab = saved; if(saved === 'retry') v2Filter = 'retry'; }
   }catch(e){}
@@ -4249,11 +4284,19 @@ const v2month = v => { const t = ms(v); if(!t) return false; const a = new Date(
 const v2day = v => { const t = ms(v); return t ? istDay(t) === istDay(Date.now()) : false; };
 
 /* which tabs get the new screen */
+
+/* "Good morning / afternoon / evening, Name" for the home pages */
+function v2Greet(id){
+  const h = new Date().getHours(), part = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+  const full = (typeof nameOf === 'function' && nameOf(id)) || (typeof profile !== 'undefined' && profile && profile.fullName) || '';
+  const first = full ? full.split(/\s+/)[0] : '';
+  return `Good ${part}${first ? `, <span class="v2-soft">${esc(first)}</span>` : ''}`;
+}
 function v2On(){
   if(!me || tab === 'profile') return false;
   if(me.role === 'finder') return tab === 'batch' || tab === 'retry' || tab === 'req' || tab === 'all' || tab === 'dead';
   if(me.role === 'closer') return tab === 'pool' || tab === 'mine' || tab === 'fu' || tab === 'won';
-  return tab === 'overview' || tab === 'people';
+  return tab === 'overview' || tab === 'people' || tab === 'support';
 }
 
 function v2Show(on){
@@ -4276,7 +4319,7 @@ function v2Render(){
   const v = $('v2');
   if(me.role === 'finder') v.innerHTML = tab === 'all' ? v2SentOn() : tab === 'dead' ? v2Dead() : v2Field();
   else if(me.role === 'closer') v.innerHTML = tab === 'pool' ? v2Pool() : v2Mine();
-  else v.innerHTML = tab === 'people' ? v2Staff() : v2Overview();
+  else v.innerHTML = tab === 'people' ? v2Staff() : tab === 'support' ? supPage() : v2Overview();
   document.body.classList.toggle('v2-ownfind', !!v.querySelector('.v2-search'));
   v2Wire(v);
 }
@@ -4374,7 +4417,7 @@ function v2Field(){
 
   return `
   <div class="v2-head">
-    ${true ? '<div></div>' /* no batch title anywhere: they know what they're working on */ : `<div><h1 class="v2-h1">${title}</h1>
+    ${true ? (tab === 'batch' ? `<div><h1 class="v2-h1 ovt">${v2Greet(me.name)}</h1></div>` : '<div></div>') /* no batch title; greeting on My batch */ : `<div><h1 class="v2-h1">${title}</h1>
       <p class="v2-sub">${esc(shift)} shift · ${String(WORK_START).padStart(2, '0')}:00–${WORK_END}:00 · signed in ${v2since(V2_SIGNED)}</p></div>`}
     <div class="v2-acts"><span class="v2-chip ${full ? 'pe' : ''}">Requests today: ${used} of ${DAILY_BATCHES} used</span>
       <button class="v2-btn dk ico" data-v="tab" data-k="retry">${v2svg('retry')}Open retry list</button></div>
@@ -4589,7 +4632,7 @@ function v2Pool(){
 
   return `
   <div class="v2-head">
-    <div><h1 class="v2-h1" style="margin-top:26px">${v2k(pool().length)} warm lead${pool().length === 1 ? '' : 's'} <span class="v2-soft">waiting</span></h1>
+    <div><h1 class="v2-h1 ovt">${v2Greet(me.name)}</h1>
       </div>
     <div class="v2-acts"><select id="v2PState" class="v2-sel pill"><option value="">All states</option>${statesHere.map(id => `<option value="${esc(id)}" ${id === v2PoolState ? 'selected' : ''}>${esc(prettyId(id))}</option>`).join('')}</select></div>
   </div>
@@ -4797,7 +4840,7 @@ function v2Overview(){
 
   return `
   <div class="v2-head">
-    <div><h1 class="v2-h1 ovt">Overview</h1></div>
+    <div><h1 class="v2-h1 ovt">${v2Greet(me.name)}</h1></div>
     <div class="v2-acts"><label class="v2-search">${v2svg('search')}<input id="v2Find" placeholder="Search businesses, phone…" value="${esc(term)}"></label>
       <select id="v2Range" class="v2-sel pill"><option value="month" ${v2ocRange === 'month' ? 'selected' : ''}>This month</option><option value="week" ${v2ocRange === 'week' ? 'selected' : ''}>This week</option><option value="all" ${v2ocRange === 'all' ? 'selected' : ''}>All time</option></select>
       <a class="v2-btn dk" href="../ledger/#/states">Upload batch</a></div>
@@ -5518,7 +5561,7 @@ function tbRelaySetup(){
     onOnline: () => { if(me.role === 'admin') tbRelayGo('people'); },
     alerts: tbRelayAlerts,
     profile: me.role === 'admin' ? null : () => openProfile(false),
-    extra: me.role === 'admin' ? { label:'Open the Ledger', go:() => { location.href = '../ledger/'; } } : null,
+    extra: me.role === 'admin' ? { label:'Open the Ledger', go:() => { location.href = '../ledger/'; } } : { label:'Help & bugs', go:() => supOpen() },
     signOut: () => { const b = $('leave') || $('rOut'); if(b) b.click(); }
   });
   tbLoadOnline();
@@ -5537,6 +5580,7 @@ const ANA_SIDE = [
   ['board', 'Everything', '<path d="M4 6h16M4 12h16M4 18h10"/>', () => leads.length],
   ['stale', 'Needs a look', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', () => stale().length],
   ['access', 'States', '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>', null],
+  ['support', 'Support', '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>', () => (typeof supOpenCount === 'function' ? supOpenCount() : 0)],
 ];
 let anaOrig = null;
 // Staff (or anyone who isn't the admin) must never keep the admin side buttons or spacing:
@@ -5574,7 +5618,7 @@ function anaRail(){
     $('rFind').onclick = () => { const f = [...document.querySelectorAll('.v2-search input, #findInput')].find(x => x.offsetParent); if(f) f.focus(); };
   }
   const prof = document.body.classList.contains('prof-open');
-  $('rHome').classList.toggle('on', !prof && tab === 'overview');
+  if($('rHome').classList.contains('ana-home') !== (!prof && tab === 'overview')) $('rHome').classList.toggle('ana-home', !prof && tab === 'overview');
   $('rHome').dataset.label = 'Dashboard'; $('rFind').dataset.label = 'Search'; $('rOut').dataset.label = 'Sign out';
   const ic = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   $('anaSide').innerHTML = ANA_SIDE.map(([t, label, p, n]) => { const c = n ? n() : 0;
@@ -5643,6 +5687,110 @@ new MutationObserver(() => { const p = document.body.classList.contains('prof-op
   new MutationObserver(() => { const k = document.body.classList.contains('prof-open') + '|' + (me && me.role); if(k === last) return; last = k; paint(); })
     .observe(document.body, { attributes:true, attributeFilter:['class'] });
 })();
+
+/* ─────────────── SUPPORT: staff ask for help / report a bug; the admin sees it on the Support page ───────────────
+   Firestore collection "support": { emp, role, kind, text, page, at, status }.
+   Staff can only add a message (rules check it); only the admin can read and mark it solved. */
+const SUP_KINDS = [['help', 'Need help'], ['bug', 'Report a bug'], ['idea', 'Idea']];
+const SUP_IC = '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>';
+const supSvg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+let supList = null, supUnsub = null, supFilter = 'open', supKind = 'help', supSending = false;
+
+/* ── staff side: headset button + message box ── */
+function supSetup(){
+  const staff = !!me && (me.role === 'finder' || me.role === 'closer');
+  let b = document.getElementById('rHelp');
+  if(staff && !b && $('rOut')){
+    $('rOut').insertAdjacentHTML('beforebegin', `<button type="button" id="rHelp" class="sup-rail" data-label="Help & bugs" aria-label="Get help or report a bug">${supSvg(SUP_IC)}</button>`);
+    b = document.getElementById('rHelp'); b.onclick = supOpen;
+  }
+  if(b) b.style.display = staff ? '' : 'none';
+  if(me && me.role === 'admin') supWatch(); else supStop();
+}
+function supOpen(){
+  if(!document.getElementById('supBox')){
+    document.body.insertAdjacentHTML('beforeend', `<div class="sup-back" id="supBox" role="dialog" aria-modal="true" aria-labelledby="supT">
+      <div class="sup-card"><div class="sup-top"><span class="sup-ic">${supSvg(SUP_IC)}</span><div><b id="supT">Help & bugs</b><small>Your message goes straight to the admin.</small></div>
+        <button type="button" class="sup-x" id="supX" aria-label="Close">✕</button></div>
+        <div class="sup-kinds" id="supKinds"></div>
+        <textarea id="supText" maxlength="2000" placeholder="What happened, or what do you need? e.g. the Send to Second Leg button did nothing on Chai Adda"></textarea>
+        <div class="sup-foot"><small id="supMsg"></small><button type="button" class="sup-send" id="supSend">Send</button></div></div></div>`);
+    $('supX').onclick = supClose;
+    $('supBox').onclick = e => { if(e.target.id === 'supBox') supClose(); };
+    $('supSend').onclick = supSend;
+    document.addEventListener('keydown', e => { if(e.key === 'Escape' && $('supBox') && $('supBox').classList.contains('on')) supClose(); });
+  }
+  supKind = 'help';
+  $('supKinds').innerHTML = SUP_KINDS.map(([k, l]) => `<button type="button" data-k="${k}" class="${k === supKind ? 'on' : ''}">${l}</button>`).join('');
+  $('supKinds').querySelectorAll('[data-k]').forEach(x => x.onclick = () => { supKind = x.dataset.k; $('supKinds').querySelectorAll('[data-k]').forEach(y => y.classList.toggle('on', y === x)); });
+  $('supText').value = ''; $('supMsg').textContent = ''; $('supSend').disabled = false; $('supSend').textContent = 'Send';
+  $('supBox').classList.add('on');
+  setTimeout(() => $('supText').focus(), 60);
+}
+function supClose(){ const b = $('supBox'); if(b) b.classList.remove('on'); }
+async function supSend(){
+  if(supSending) return;
+  const text = $('supText').value.trim();
+  if(!text){ $('supMsg').textContent = 'Write a few words first.'; $('supText').focus(); return; }
+  supSending = true; $('supSend').disabled = true; $('supSend').textContent = 'Sending…';
+  try{
+    await FB.addDoc(FB.collection(db, 'support'), {
+      emp: me.name, role: me.role, kind: supKind, text: text.slice(0, 2000),
+      page: String(document.body.classList.contains('prof-open') ? 'profile' : (tab || '')).slice(0, 30),
+      at: FB.serverTimestamp(), status: 'open'
+    });
+    supClose(); toast('Sent. The admin will see your message.');
+  }catch(e){
+    console.error('support send', e);
+    $('supMsg').textContent = 'Couldn’t send (' + (e.code || 'error') + '). Try again, or message the admin directly.';
+    $('supSend').disabled = false; $('supSend').textContent = 'Send';
+  }
+  supSending = false;
+}
+
+/* ── admin side: live list + Support page ── */
+function supWatch(){
+  if(supUnsub) return;
+  supUnsub = FB.onSnapshot(FB.query(FB.collection(db, 'support'), FB.orderBy('at', 'desc'), FB.limit(300)), snap => {
+    supList = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    if(tab === 'support' && typeof v2Render === 'function') v2Render();
+    if(typeof anaRail === 'function' && document.getElementById('anaSide')) anaRail();
+  }, e => { console.error('support list', e); supList = { error:e.code || 'error' }; if(tab === 'support') v2Render(); });
+}
+function supStop(){ if(supUnsub){ supUnsub(); supUnsub = null; } supList = null; }
+function supOpenCount(){ return Array.isArray(supList) ? supList.filter(x => x.status !== 'solved').length : 0; }
+function supPage(){
+  const err = supList && supList.error;
+  const all = Array.isArray(supList) ? supList : [];
+  const open = all.filter(x => x.status !== 'solved'), done = all.filter(x => x.status === 'solved');
+  const list = supFilter === 'open' ? open : supFilter === 'solved' ? done : all;
+  const K = { help:['Need help', 'bl'], bug:['Bug', 'pe'], idea:['Idea', 'ol'] };
+  const pg = { batch:'My batch', req:'Request data', retry:'Retry list', dead:'Dead · 30 days', all:'Sent on', pool:'Pool', mine:'My pipeline', fu:'Follow-ups', won:'Won', profile:'Profile' };
+  const when = v => { const t = ms(v); if(!t) return 'just now'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.floor(m / 60) + 'h ago' : new Date(t).toLocaleDateString('en-GB', { day:'numeric', month:'short' }); };
+  const rows = list.map(x => { const k = K[x.kind] || K.help;
+    return `<div class="sup-row ${x.status === 'solved' ? 'done' : ''}">
+      <span class="v2-av sm">${esc(v2initials(x.emp) || String(x.emp || '').slice(0, 2))}</span>
+      <div class="sup-body"><div class="sup-meta"><b>${esc(nameOf(x.emp) || x.emp || '')}</b><small>${esc(x.emp || '')} · ${x.role === 'closer' ? 'Second Leg' : 'Fieldwork'}${x.page ? ' · on ' + esc(pg[x.page] || x.page) : ''} · ${when(x.at)}</small>
+        <span class="v2-st ${k[1]}">${k[0]}</span></div><p>${esc(x.text || '')}</p></div>
+      ${x.status === 'solved' ? `<button class="v2-btn sm" data-sup="open" data-id="${x.id}">Reopen</button>` : `<button class="v2-btn dk sm" data-sup="solve" data-id="${x.id}">Mark solved</button>`}
+    </div>`; }).join('');
+  return `<div class="v2-head"><div><h1 class="v2-h1">Support <span class="v2-soft">· ${open.length} open</span></h1></div></div>
+  <div class="v2-card sup-page">
+    <div class="v2-fps">${[['open', `Open ${open.length}`], ['solved', `Solved ${done.length}`], ['all', `All ${all.length}`]].map(([k, l]) => `<button class="v2-fp ${supFilter === k ? 'on' : ''}" data-sup="f" data-k="${k}">${l}</button>`).join('')}</div>
+    ${err ? `<p class="v2-dim v2-pad">Couldn’t load messages (${esc(err)}). Check that the Firebase rules let the admin read “support”.</p>`
+      : supList === null ? '<div class="v2-skel" style="height:160px"></div>'
+      : rows || `<p class="v2-dim v2-pad">${supFilter === 'open' ? 'No open messages. When staff press the headset button, their messages show up here.' : 'Nothing here yet.'}</p>`}
+  </div>`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-sup]'); if(!b || !me || me.role !== 'admin') return;
+  if(b.dataset.sup === 'f'){ supFilter = b.dataset.k; v2Render(); return; }
+  b.disabled = true;
+  try{ await FB.updateDoc(FB.doc(db, 'support', b.dataset.id), { status: b.dataset.sup === 'solve' ? 'solved' : 'open' }); }
+  catch(err){ console.error('support update', err); toast('Couldn’t update (' + (err.code || 'error') + ').'); b.disabled = false; }
+});
+/* run after sign-in and whenever the menu redraws */
+(function(){ const old = drawTabs; drawTabs = function(){ old.apply(this, arguments); supSetup(); }; })();
 
 /* Obsidian wordmark in the top-left corner (all three sites) */
 (function(){
