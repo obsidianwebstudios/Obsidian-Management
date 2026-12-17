@@ -1347,6 +1347,9 @@ body.split-on .wrap,body.prof-open .wrap,.wrap{max-width:none}
 .rail{padding-top:22px !important}
 .rail::before{content:'';flex:1}
 
+/* fieldworkers: no search button on the left side */
+body.f-role #rFind{display:none !important}
+
 /* ── Glass hover on arrow boxes ── */
 .gx-card{position:relative;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease}
 .gx-card.gx-on{transform:translateY(-10px) scale(1.15);z-index:6;box-shadow:0 34px 60px -20px rgba(20,20,20,.4)}
