@@ -1260,6 +1260,16 @@ body.prof-open .bar .tabs,body.prof-open .bar .find{display:none}
 @media (max-width:1100px){ .v2-gso{grid-template-columns:1fr} }
 @media (max-width:760px){ .v2-so th:nth-child(2),.v2-so td:nth-child(2),.v2-so th:nth-child(3),.v2-so td:nth-child(3),.v2-so th:nth-child(4),.v2-so td:nth-child(4){display:none} .v2-so tr.v2-notes td{display:table-cell} }
 
+/* dead page */
+.v2-mid-s{font-size:30px;line-height:1.15;margin:6px 0 2px}
+.v2-mix{display:flex;flex-direction:column;gap:8px}
+.v2-mix-r{display:grid;grid-template-columns:120px 1fr 32px;align-items:center;gap:12px;font-size:13.5px}
+.v2-mix-r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2-mix-r div{height:16px;border-radius:5px;background:#E7E8EA;overflow:hidden}
+.v2-mix-r div i{display:block;height:100%;background:repeating-linear-gradient(135deg,#E0662F 0 2px,#F6CDB6 2px 6px);border-radius:5px}
+.v2-mix-r b{font-weight:500;text-align:right}
+@media (max-width:760px){ .v2-de th:nth-child(2),.v2-de td:nth-child(2),.v2-de th:nth-child(4),.v2-de td:nth-child(4){display:none} .v2-t.v2-de th:nth-child(3),.v2-t.v2-de td:nth-child(3){display:table-cell} }
+
 /* second leg lists */
 body.v2-on.v2-ownfind .bar .find{display:none}
 .v2-selside{position:sticky;top:96px}
@@ -4025,7 +4035,7 @@ const v2day = v => { const t = ms(v); return t ? istDay(t) === istDay(Date.now()
 /* which tabs get the new screen */
 function v2On(){
   if(!me || tab === 'profile') return false;
-  if(me.role === 'finder') return tab === 'batch' || tab === 'retry' || tab === 'req' || tab === 'all';
+  if(me.role === 'finder') return tab === 'batch' || tab === 'retry' || tab === 'req' || tab === 'all' || tab === 'dead';
   if(me.role === 'closer') return tab === 'pool' || tab === 'mine' || tab === 'fu' || tab === 'won';
   return tab === 'overview' || tab === 'people';
 }
@@ -4047,7 +4057,7 @@ function v2Render(){
   if(!v2On()) return;
   if(v2Busy()) return;
   const v = $('v2');
-  if(me.role === 'finder') v.innerHTML = tab === 'all' ? v2SentOn() : v2Field();
+  if(me.role === 'finder') v.innerHTML = tab === 'all' ? v2SentOn() : tab === 'dead' ? v2Dead() : v2Field();
   else if(me.role === 'closer') v.innerHTML = tab === 'pool' ? v2Pool() : v2Mine();
   else v.innerHTML = tab === 'people' ? v2Staff() : v2Overview();
   document.body.classList.toggle('v2-ownfind', !!v.querySelector('.v2-search'));
@@ -4233,6 +4243,65 @@ function v2SentOn(){
       <div class="v2-card dark"><div class="v2-cap2"><small>Need more to call?</small><button class="v2-go w" data-v="tab" data-k="req" aria-label="Request data">${v2svg('arrow')}</button></div>
         <div class="v2-mid">${used}<em style="color:#B8BAB0">/${DAILY_BATCHES}</em></div><small>batches used today · ${BATCH_SIZE} businesses each</small>
         <button class="v2-btn ol wide" data-v="tab" data-k="req" style="margin-top:8px">Request ${BATCH_SIZE} more</button></div>
+    </div>
+  </div>`;
+}
+
+/* ─────────────────────────── FIELDWORK: DEAD · 30 DAYS ─────────────────────────── */
+let v2deF = 'all';
+function v2Dead(){
+  const left = b => Math.max(0, Math.ceil((ms(b.deadAt) + DEAD_DAYS * 86400000 - Date.now()) / 86400000));
+  const all = visibleBatch().filter(b => b.stage === 'dead').sort((a, b) => ms(b.deadAt) - ms(a.deadAt));
+  const n = all.length;
+  const why = k => (DEAD_REASONS.find(r => r[0] === k) || [])[1] || 'No reason given';
+  const byR = {}; all.forEach(b => { const k = b.deadReason || 'none'; byR[k] = (byR[k] || 0) + 1; });
+  const reasons = Object.entries(byR).sort((a, b) => b[1] - a[1]);
+  const top = reasons[0];
+  const soon = all.filter(b => left(b) <= 3);
+  const week = all.filter(b => Date.now() - ms(b.deadAt) < 7 * 86400000).length;
+  const tried = visibleBatch().filter(b => b.stage === 'batch' && b.tries).length;
+  let list = v2deF === 'all' ? all : all.filter(b => (b.deadReason || 'none') === v2deF);
+  if(term){ const t = term.toLowerCase(), d = digits(term); list = list.filter(b => (b.name || '').toLowerCase().includes(t) || (d && (b.phoneDigits || '').includes(d))); }
+  const mx = Math.max(1, ...reasons.map(r => r[1]));
+  const rows = list.map(b => { const l = left(b);
+    return `<tr><td><b>${esc(b.name)}</b><small>${esc(b.address || '')}</small></td><td class="mono">${esc(b.phone || '')}</td>
+      <td><span class="v2-st pe">${esc(why(b.deadReason))}</span></td><td>${esc(ago(b.deadAt))}</td>
+      <td><span class="v2-st ${l <= 3 ? 'pe' : ''}">${l} day${l === 1 ? '' : 's'}</span></td>
+      <td><button class="v2-btn sm" data-v="undo" data-id="${b.id}">Undo</button></td></tr>`; }).join('');
+  return `
+  <div class="v2-head">
+    <div><h1 class="v2-h1">Dead leads <span class="v2-soft">· ${n}</span></h1>
+      <p class="v2-sub">Businesses you marked dead. They stay here for ${DEAD_DAYS} days in case you change your mind, then go back to the admin.</p></div>
+    <div class="v2-acts"><label class="v2-search">${v2svg('search')}<input id="v2DeFind" placeholder="Search name or number…" value="${esc(term)}"></label></div>
+  </div>
+  <div class="v2-g3b">
+    <div class="v2-hero"><span class="v2-glass"></span><span class="v2-glass b"></span>
+      <small>Marked dead · last ${DEAD_DAYS} days</small><div class="v2-big">${String(n).padStart(2, '0')}<em>businesses</em></div>
+      <small>${week} this week · ${tried} more on your retry list</small>
+      ${v2bars(n ? Math.round(week / n * 100) : 0, `${week} this week`)}</div>
+    <div class="v2-card"><div class="v2-cap2"><small>Top reason</small></div>
+      <div class="v2-mid v2-mid-s">${top ? esc(why(top[0] === 'none' ? null : top[0])) : '—'}</div>
+      <small class="v2-dim">${top ? `${top[1]} of ${n} · ${Math.round(top[1] / n * 100)}%` : 'Nothing marked dead yet'}</small>
+      <div class="v2-segs">${(reasons.length ? reasons : [[0, 0]]).map((r, i) => `<i class="${i === 0 && top ? 'on' : ''}"></i>`).join('')}</div></div>
+    <div class="v2-card dark"><div class="v2-cap2"><small>Leaving in 3 days or less</small></div>
+      <div class="v2-mid">${String(soon.length).padStart(2, '0')}</div>
+      <small>After ${DEAD_DAYS} days they go back to the admin</small>
+      ${soon.length ? '<span class="v2-chip">Undo now if you want them back</span>' : ''}</div>
+  </div>
+  <div class="v2-gso">
+    <div class="v2-card"><div class="v2-cap">${v2ico('trash')}<h3>Your dead leads</h3><small class="v2-dim">Undo puts it back in your batch</small></div>
+      <div class="v2-fps"><button class="v2-fp ${v2deF === 'all' ? 'on' : ''}" data-v="def" data-k="all">All ${n}</button>${reasons.map(([k, c]) => `<button class="v2-fp ${v2deF === k ? 'on' : ''}" data-v="def" data-k="${esc(k)}">${esc(why(k === 'none' ? null : k))} ${c}</button>`).join('')}</div>
+      <div class="v2-scroll">${!batchReady ? '<div class="v2-skel" style="height:200px"></div>' : list.length
+        ? `<table class="v2-t v2-de"><thead><tr><th>Business</th><th>Phone</th><th>Reason</th><th>Marked dead</th><th>Leaves in</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
+        : `<p class="v2-dim v2-pad">${term ? 'No business here with that name or number.' : n ? 'Nothing with this reason.' : `No dead leads. Businesses you mark dead stay here for ${DEAD_DAYS} days, in case you change your mind.`}</p>`}</div>
+    </div>
+    <div class="v2-stack">
+      <div class="v2-card"><div class="v2-cap">${v2ico('chart')}<h3>Why they died</h3></div>
+        ${reasons.length ? `<div class="v2-mix">${reasons.map(([k, c]) => `<div class="v2-mix-r"><span>${esc(why(k === 'none' ? null : k))}</span><div><i style="width:${Math.round(c / mx * 100)}%"></i></div><b>${c}</b></div>`).join('')}</div>`
+          : '<p class="v2-dim">Nothing marked dead yet.</p>'}</div>
+      <div class="v2-card dark"><div class="v2-cap2"><small>Back to calling</small><button class="v2-go w" data-v="tab" data-k="batch" aria-label="My batch">${v2svg('arrow')}</button></div>
+        <div class="v2-mid">${visibleBatch().filter(b => b.stage === 'batch').length}</div><small>businesses left in your batch</small>
+        <button class="v2-btn ol wide" data-v="tab" data-k="batch" style="margin-top:8px">Open my batch</button></div>
     </div>
   </div>`;
 }
@@ -4680,6 +4749,7 @@ function v2Wire(root){
   on('v2StFind', 'oninput', e => { v2stFind = e.target.value; const pos = e.target.selectionStart; v2Render(); const n = $('v2StFind'); if(n){ n.focus(); n.setSelectionRange(pos, pos); } });
   on('v2SoFind', 'oninput', e => { term = e.target.value.trim(); $('findInput').value = term; $('findClear').classList.toggle('hidden', !term); const pos = e.target.selectionStart; v2Render(); const n = $('v2SoFind'); if(n){ n.focus(); n.setSelectionRange(pos, pos); } });
   root.querySelectorAll('[id^="v2SoSay_"]').forEach(i => i.onkeydown = e => { if(e.key === 'Enter'){ const b = root.querySelector(`[data-v="sosay"][data-id="${i.id.slice(8)}"]`); if(b) b.click(); } });
+  on('v2DeFind', 'oninput', e => { term = e.target.value.trim(); $('findInput').value = term; $('findClear').classList.toggle('hidden', !term); const pos = e.target.selectionStart; v2Render(); const n = $('v2DeFind'); if(n){ n.focus(); n.setSelectionRange(pos, pos); } });
   on('v2MiFind', 'oninput', e => { term = e.target.value.trim(); $('findInput').value = term; $('findClear').classList.toggle('hidden', !term); const pos = e.target.selectionStart; v2Render(); const n = $('v2MiFind'); if(n){ n.focus(); n.setSelectionRange(pos, pos); } });
   on('v2Say', 'onkeydown', e => { if(e.key === 'Enter'){ const b = root.querySelector('[data-v="say"]'); if(b) b.click(); } });
   on('v2Find', 'onkeydown', e => { if(e.key === 'Enter'){ term = e.target.value.trim(); $('findInput').value = term; $('findClear').classList.toggle('hidden', !term); tab = 'board'; draw(); } });
@@ -4707,6 +4777,7 @@ function v2Wire(root){
     if(v === 'somore'){ v2soN += 20; v2Render(); return; }
     if(v === 'notes'){ v2soOpen.has(id) ? v2soOpen.delete(id) : v2soOpen.add(id); v2Render(); const i = $('v2SoSay_' + id); if(i) i.focus(); return; }
     if(v === 'sosay'){ const i = $('v2SoSay_' + id); const t = i ? i.value.trim() : ''; if(!t) return; i.value = ''; i.blur(); post(id, t); return; }
+    if(v === 'def'){ v2deF = k; v2Render(); return; }
     if(v === 'mif'){ v2miF[tab] = k; v2miN = 20; v2Render(); return; }
     if(v === 'mimore'){ v2miN += 20; v2Render(); return; }
     if(v === 'later'){ v2Alert++; v2Render(); return; }
