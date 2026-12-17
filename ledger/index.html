@@ -945,6 +945,16 @@ body.f-role #rFind{display:none !important}
 /* side buttons sit a little lower */
 .rail{padding-top:110px !important}
 
+/* back button beside the page title */
+.bk-wrap{display:grid !important;grid-template-columns:auto 1fr;column-gap:18px;align-items:center}
+.bk-wrap > .bk-btn{grid-row:1 / span 3;align-self:center}
+.bk-wrap > :not(.bk-btn){grid-column:2}
+.bk-btn{width:50px;height:50px;border-radius:50%;border:1px solid #fff;background:#F5F5F6;display:grid;place-items:center;cursor:pointer;color:#151515;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.05);transition:background .15s ease,transform .15s ease}
+.bk-btn:hover{background:#fff;transform:translateX(-2px)}
+.bk-btn svg{width:20px;height:20px}
+@media (max-width:760px){.bk-btn{width:40px;height:40px}.bk-wrap{column-gap:12px}}
+.bk-wrap > .v2-back{display:none !important}
+
 /* ── Glass hover on arrow boxes ── */
 .gx-card{position:relative;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease}
 .gx-card.gx-on{transform:translateY(-10px) scale(1.15);z-index:6;box-shadow:0 34px 60px -20px rgba(20,20,20,.4)}
@@ -3367,6 +3377,67 @@ setInterval(() => { if(me && document.getElementById('tbBar')) tbLoadOnline(); }
   put(); addEventListener('load', put); setTimeout(put, 1500);
   // Relay moves the tabs into the top bar after sign-in: keep the logo right before them
   if(typeof drawTabs === 'function'){ const old = drawTabs; drawTabs = function(){ old.apply(this, arguments); put(); }; }
+})();
+
+/* ─────────────── BACK BUTTON next to the page title ───────────────
+   Shows on every page except the home page, and takes you to the page you were on before.
+   Relay: remembers the tabs you opened in this visit. Ledger: uses the browser's back. */
+(function(){
+  const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+  const relay = typeof draw === 'function' && typeof tab !== 'undefined';
+  const stack = [];          // Relay: tabs visited before this one
+  let last = null, going = false, ledgerSteps = 0, profFrom = null, wasProf = false;
+
+  const homeTab = () => !me ? null : me.role === 'admin' ? 'overview' : me.role === 'closer' ? 'pool' : 'batch';
+  const profOpen = () => document.body.classList.contains('prof-open');
+  function canBack(){
+    if(relay) return !!me && (profOpen() || (tab && tab !== homeTab()));
+    const h = location.hash || '#/';
+    return h !== '#/' && h !== '#';
+  }
+  function goBack(){
+    if(relay){
+      if(profOpen()){ const from = profFrom; closeProfile(); if(from && tab !== from){ going = true; tab = from; if(typeof v2SaveTab === 'function') v2SaveTab(); draw(); going = false; } return; }
+      let to = stack.pop();
+      while(to && to === tab) to = stack.pop();
+      going = true; tab = to || homeTab();
+      if(typeof v2SaveTab === 'function') v2SaveTab();
+      draw(); going = false;
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }else{
+      if(ledgerSteps > 0){ ledgerSteps--; going = true; history.back(); } else { going = true; location.hash = '#/'; }
+    }
+  }
+  function paint(){
+    if(relay){ const p = profOpen(); if(p && !wasProf) profFrom = last || tab; wasProf = p; }
+    const show = canBack();
+    const h1 = [...document.querySelectorAll('.v2-h1, .ov-h1')].find(x => x.offsetParent);
+    document.querySelectorAll('.bk-btn').forEach(b => { if(!show || !h1 || b.parentElement !== h1.parentElement) b.remove(); });
+    document.querySelectorAll('.bk-wrap').forEach(w => { if(!show || !h1 || w !== h1.parentElement) w.classList.remove('bk-wrap'); });
+    if(!show || !h1) return;
+    const box = h1.parentElement;
+    if(!box.querySelector(':scope > .bk-btn')){
+      box.insertAdjacentHTML('afterbegin', `<button type="button" class="bk-btn" aria-label="Go back" title="Back">${ICON}</button>`);
+      box.querySelector(':scope > .bk-btn').onclick = goBack;
+    }
+    if(!box.classList.contains('bk-wrap')) box.classList.add('bk-wrap');
+  }
+  if(relay){
+    const oldDraw = draw;
+    draw = function(){
+      if(!going && last !== null && tab !== last && last !== undefined){ stack.push(last); if(stack.length > 30) stack.shift(); }
+      last = tab;
+      return oldDraw.apply(this, arguments);
+    };
+  }else{
+    addEventListener('hashchange', () => { if(going){ going = false; return; } ledgerSteps++; });
+  }
+  let t = 0;
+  new MutationObserver(m => {
+    if(m.every(r => r.target.closest && r.target.closest('.bk-btn'))) return;
+    clearTimeout(t); t = setTimeout(paint, 20);
+  }).observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['class'] });
+  addEventListener('hashchange', () => setTimeout(paint, 30));
 })();
 </script>
 </body>
