@@ -1496,6 +1496,10 @@ body.ana-admin .tb-stack em::after{content:none}
 .ana-nav.space{margin:4px 0 14px}
 
 
+/* Fieldwork: top menu moves to the left side on computers */
+@media (min-width:761px){body.fw-side #tabs{display:none !important}}
+body.fw-side #rHome.on{background:#F5F5F6;border-color:#fff;color:#151515}
+body.fw-side #rHome.fw-on{background:#151515;border-color:#151515;color:#A3A796}
 
 </style>
 </head>
@@ -5565,6 +5569,50 @@ const anaOldSync = railSync;
 railSync = function(){ anaOldSync(); if(me && me.role === 'admin'){ if($('anaSide')){ anaRail(); anaPills(); } } else anaClear(); };
 let anaProf = null;
 new MutationObserver(() => { const p = document.body.classList.contains('prof-open') + '|' + document.body.classList.contains('v2-adm'); if(p === anaProf) return; anaProf = p; if(me && me.role === 'admin'){ if($('anaSide')){ anaRail(); anaPills(); } } else if($('anaSide') || document.body.classList.contains('ana-admin')) anaClear(); }).observe(document.body, { attributes:true, attributeFilter:['class'] });
+
+/* ─────────────── FIELDWORK: menu on the left side instead of the top ───────────────
+   Home button = My batch, then Dead · 30 days and Sent on. Phones keep the bottom bar. */
+(function(){
+  const IC = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const ITEMS = [
+    ['dead', 'Dead · 30 days', '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>', null],
+    ['all', 'Sent on', '<path d="M4 12h12m-4-5 5 5-5 5M20 4v16"/>', () => (typeof finderSets === 'function' ? finderSets().all.length : 0)],
+  ];
+  const isFw = () => !!me && me.role === 'finder';
+  function go(t){ if(document.body.classList.contains('prof-open')) closeProfile(); tab = t; if(typeof v2SaveTab === 'function') v2SaveTab(); draw(); window.scrollTo({ top:0, behavior:'smooth' }); }
+  let orig = null;
+  function clear(){
+    const s = document.getElementById('fwSide'); if(s) s.remove();
+    if(document.body.classList.contains('fw-side')) document.body.classList.remove('fw-side');
+    if(orig){ $('rHome').onclick = orig; orig = null; delete $('rHome').dataset.label; $('rHome').classList.remove('fw-on'); }
+  }
+  function paint(){
+    if(!isFw() || !$('rail')){ clear(); return; }
+    if(!document.body.classList.contains('fw-side')) document.body.classList.add('fw-side');
+    if(!document.getElementById('fwSide')){
+      if(!orig) orig = $('rHome').onclick;
+      $('rHome').insertAdjacentHTML('afterend', '<span id="fwSide" class="ana-side"></span>');
+      $('rHome').onclick = () => go('batch');
+    }
+    const prof = document.body.classList.contains('prof-open');
+    $('rHome').dataset.label = 'My batch';
+    if($('rMe')) $('rMe').dataset.label = 'My profile';
+    if($('rOut')) $('rOut').dataset.label = 'Sign out';
+    const homeOn = !prof && (tab === 'batch' || tab === 'req' || tab === 'retry');
+    if($('rHome').classList.contains('fw-on') !== homeOn) $('rHome').classList.toggle('fw-on', homeOn);
+    const html = ITEMS.map(([t, label, p, n]) => { const c = n ? n() : 0;
+      return `<button type="button" class="${tab === t && !prof ? 'on' : ''}" data-f="${t}" data-label="${label}" aria-label="${label}">${IC(p)}${c ? `<b>${c > 99 ? '99+' : c}</b>` : ''}</button>`; }).join('');
+    const side = document.getElementById('fwSide');
+    if(side.innerHTML !== html){ side.innerHTML = html; side.querySelectorAll('[data-f]').forEach(b => b.onclick = () => go(b.dataset.f)); }
+  }
+  const oldTabs = drawTabs;
+  drawTabs = function(){ oldTabs.apply(this, arguments); paint(); };
+  const oldSync = railSync;
+  railSync = function(){ oldSync.apply(this, arguments); paint(); };
+  let last = null;
+  new MutationObserver(() => { const k = document.body.classList.contains('prof-open') + '|' + (me && me.role); if(k === last) return; last = k; paint(); })
+    .observe(document.body, { attributes:true, attributeFilter:['class'] });
+})();
 
 /* Obsidian wordmark in the top-left corner (all three sites) */
 (function(){
