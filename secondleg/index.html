@@ -1397,6 +1397,58 @@ body.split-on .wrap,body.prof-open .wrap,.wrap{max-width:none}
 @media (max-width:700px){.gx-card.gx-on{transform:translateY(-4px) scale(1.03)}.gx-t strong{font-size:22px}}
 @media (prefers-reduced-motion:reduce){.gx-card,.gx,.gx-t{transition:none !important;animation:none !important;opacity:1;transform:none}.gx-card.gx-on{transform:none}}
 
+/* ── Top bar: online · bell · time on · your menu ── */
+body.tb-on #who,body.tb-on #leave,body.tb-on #signOut,body.tb-on #v2Av,body.tb-on #v2Stack{display:none !important}
+.tb{display:flex;align-items:center;gap:10px;font-family:'Inter Tight',system-ui,sans-serif}
+.tb .hidden{display:none !important}
+.tb-stack{display:flex;align-items:center;background:#F5F5F6;border:1px solid #fff;border-radius:999px;padding:4px 14px 4px 4px;cursor:pointer;height:46px;box-sizing:border-box;font-family:inherit}
+.tb-stack span{width:36px;height:36px;border-radius:50%;border:2px solid #F5F5F6;display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;margin-left:-10px;color:#151515;background:#DFE1D3}
+.tb-stack span:first-child{margin-left:0}
+.tb-stack span.b{background:#818576;color:#fff}.tb-stack span.c{background:#C9CDB5}
+.tb-stack span.k{background:#151515;color:#fff}
+.tb-stack em{font-style:normal;font-size:13px;font-weight:500;margin-left:10px;color:#151515;white-space:nowrap}
+.tb-stack em.z{margin-left:10px}
+.tb-stack em::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#2FB36B;margin-right:6px;vertical-align:1px}
+.tb-w{position:relative}
+.tb-ic,.tb-me{width:46px;height:46px;border-radius:50%;border:1px solid #fff;background:#F5F5F6;display:grid;place-items:center;cursor:pointer;color:#151515;position:relative;padding:0;font-family:inherit}
+.tb-ic:hover{background:#fff}
+.tb-ic svg{width:18px;height:18px}
+.tb-dot{position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:50%;background:#E0662F;border:2px solid #F5F5F6;display:none}
+.tb-dot.on{display:block}
+.tb-me{background:#151515;border-color:#151515;color:#fff;font-size:13px;font-weight:600}
+.tb-me.sm{width:40px;height:40px;flex:none;cursor:default}
+.tb-time{display:inline-flex;align-items:center;gap:7px;height:46px;padding:0 16px;border-radius:999px;background:#F5F5F6;border:1px solid #fff;box-sizing:border-box;font-size:13px;white-space:nowrap}
+.tb-time i{width:7px;height:7px;border-radius:50%;background:#2FB36B;box-shadow:0 0 0 4px rgba(47,179,107,.15)}
+.tb-time b{font-weight:500}
+.tb-pop{position:absolute;right:0;top:calc(100% + 10px);width:330px;background:#fff;border-radius:24px;box-shadow:0 24px 60px -16px rgba(20,20,20,.3),0 0 0 1px rgba(0,0,0,.04);padding:10px;z-index:90;
+  opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top right;pointer-events:none;transition:opacity .16s ease,transform .18s ease}
+.tb-pop.on{opacity:1;transform:none;pointer-events:auto}
+.tb-mepop{width:270px}
+.tb-h{font-size:13px;font-weight:600;padding:8px 10px 6px}
+.tb-al{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:10px;border-radius:16px;cursor:pointer;text-align:left;font-family:inherit;color:#151515}
+.tb-al:hover{background:#F3F3F4}
+.tb-al > span:nth-child(2){flex:1;min-width:0}
+.tb-al b{display:block;font-size:13.5px;font-weight:500}
+.tb-al small{display:block;font-size:12px;color:#7A7C74;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-al svg{width:15px;height:15px;color:#9A9C94;flex:none}
+.tb-n{min-width:38px;height:38px;padding:0 8px;border-radius:14px;background:#F0F0F1;display:grid;place-items:center;font-size:15px;font-weight:500;box-sizing:border-box;flex:none}
+.tb-n.red{background:#FBE7DE;color:#B4441B}.tb-n.ol{background:#818576;color:#fff}
+.tb-none{margin:4px 10px 10px;font-size:13px;color:#7A7C74}
+.tb-who{display:flex;align-items:center;gap:12px;padding:8px 8px 12px;border-bottom:1px solid #EFEFF0;margin-bottom:6px}
+.tb-who b{display:block;font-size:14px;font-weight:500}.tb-who small{display:block;font-size:12px;color:#7A7C74}
+.tb-mi{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:11px 10px;border-radius:14px;cursor:pointer;font:500 13.5px 'Inter Tight',system-ui,sans-serif;color:#151515;text-align:left;box-sizing:border-box}
+.tb-mi:hover{background:#F3F3F4}
+.tb-mi svg{width:17px;height:17px;flex:none}
+.tb-mi small{display:block;font-size:12px;color:#7A7C74;font-weight:400;margin-top:2px}
+.tb-static{cursor:default}.tb-static:hover{background:none}
+.tb-mi.out{color:#B4441B}
+@media (max-width:900px){.tb-stack em,.tb-time{display:none}.tb-stack{padding-right:4px}}
+@media (max-width:640px){.tb-stack{display:none !important}.tb-ic,.tb-me{width:40px;height:40px}.tb-pop{position:fixed;left:12px;right:12px;top:64px;width:auto}}
+/* admin's Relay bar has many tabs: keep the right side compact so it stays on one row */
+body.a-role .tb-time{display:none}
+body.a-role .tb-stack em{font-size:0;margin-left:8px}
+body.a-role .tb-stack em::after{content:attr(data-n);font-size:13px}
+
 </style>
 </head>
 <body>
@@ -5230,6 +5282,170 @@ window.glassTiles = function(go){
       return t([[n2(c.filter(v2overdue).length), 'overdue'], [n2(c.filter(l => !v2overdue(l)).length), 'on time'], [oldestDays(c) + 'd', 'oldest one']], 'Call backs across the team'); }
   }
   return null;
+};
+
+/* ─────────────── TOP BAR: who's online · bell · time on · your photo menu ───────────────
+   Shared by Relay and the Ledger. Each app calls tbSetup({...}) with its own data. */
+const TB = { cfg:null, open:null, seen:new Set() };
+const tbEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const TB_IC = {
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  out:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>',
+  go:'<path d="M7 17 17 7M8 7h9v9"/>'
+};
+const tbSvg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${TB_IC[k]}</svg>`;
+
+// When this person first opened the site today, on this device (kept until midnight).
+function tbOnSince(id){
+  const key = 'tbOn:' + id, day = new Date().toDateString();
+  try{
+    const v = JSON.parse(localStorage.getItem(key) || 'null');
+    if(v && v.day === day) return v.at;
+    localStorage.setItem(key, JSON.stringify({ day, at: Date.now() }));
+  }catch(e){}
+  return Date.now();
+}
+const tbDur = t => { const m = Math.round(Math.max(0, Date.now() - t) / 60000); return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm'; };
+const tbClock = t => new Date(t).toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+
+function tbSetup(cfg){
+  TB.cfg = cfg;
+  try{ TB.seen = new Set(JSON.parse(localStorage.getItem('tbSeen:' + cfg.id) || '[]')); }catch(e){ TB.seen = new Set(); }
+  if(!document.getElementById('tbBar')){
+    cfg.mount.insertAdjacentHTML(cfg.where || 'afterbegin', `<div class="tb" id="tbBar">
+      <button type="button" class="tb-stack" id="tbStack" title="Who's online"></button>
+      <div class="tb-w"><button type="button" class="tb-ic" id="tbBell" aria-label="Alerts">${tbSvg('bell')}<i class="tb-dot" id="tbDot"></i></button>
+        <div class="tb-pop tb-bellpop" id="tbBellPop"></div></div>
+      <span class="tb-time" id="tbTime"><i></i><b></b></span>
+      <div class="tb-w"><button type="button" class="tb-me" id="tbMe" aria-label="Your menu"></button>
+        <div class="tb-pop tb-mepop" id="tbMePop"></div></div>
+    </div>`);
+    const bar = document.getElementById('tbBar');
+    bar.querySelector('#tbBell').onclick = e => { e.stopPropagation(); tbToggle('bell'); };
+    bar.querySelector('#tbMe').onclick = e => { e.stopPropagation(); tbToggle('me'); };
+    bar.querySelector('#tbStack').onclick = () => { tbClose(); if(cfg.onOnline) cfg.onOnline(); };
+    document.addEventListener('click', e => { if(TB.open && !e.target.closest('.tb-w')) tbClose(); });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') tbClose(); });
+    setInterval(tbPaint, 30000);
+  }
+  tbPaint();
+}
+function tbClose(){ TB.open = null; document.querySelectorAll('.tb-pop.on').forEach(p => p.classList.remove('on')); }
+function tbToggle(which){
+  const was = TB.open; tbClose();
+  if(was === which) return;
+  TB.open = which;
+  if(which === 'bell'){
+    tbPaintBell();
+    const keys = tbAlerts().map(a => a.key);
+    keys.forEach(k => TB.seen.add(k));
+    try{ localStorage.setItem('tbSeen:' + TB.cfg.id, JSON.stringify([...TB.seen].slice(-60))); }catch(e){}
+    document.getElementById('tbDot').classList.remove('on');
+    document.getElementById('tbBellPop').classList.add('on');
+  }else{
+    tbPaintMe();
+    document.getElementById('tbMePop').classList.add('on');
+  }
+}
+function tbAlerts(){ try{ return (TB.cfg.alerts() || []).filter(a => a && a.n > 0); }catch(e){ return []; } }
+function tbPaintBell(){
+  const list = tbAlerts(), el = document.getElementById('tbBellPop');
+  el.innerHTML = `<div class="tb-h">Alerts</div>` + (list.length ? list.map((a, i) => `<button type="button" class="tb-al" data-i="${i}">
+      <span class="tb-n ${a.tone || ''}">${a.n > 99 ? '99+' : a.n}</span><span><b>${tbEsc(a.text)}</b><small>${tbEsc(a.sub || '')}</small></span>${tbSvg('go')}</button>`).join('')
+    : `<p class="tb-none">All clear. Nothing needs you right now.</p>`);
+  el.querySelectorAll('.tb-al').forEach(b => b.onclick = () => { const a = list[+b.dataset.i]; tbClose(); if(a.go) a.go(); });
+}
+function tbPaintMe(){
+  const c = TB.cfg, el = document.getElementById('tbMePop'), on = c.onSince;
+  el.innerHTML = `<div class="tb-who"><span class="tb-me sm">${tbEsc(c.initials())}</span><span><b>${tbEsc(c.name())}</b><small>${tbEsc(c.id)}</small></span></div>
+    ${c.profile ? `<button type="button" class="tb-mi" data-m="p">${tbSvg('user')}My profile</button>` : ''}
+    ${c.extra ? `<button type="button" class="tb-mi" data-m="x">${tbSvg('go')}${tbEsc(c.extra.label)}</button>` : ''}
+    <div class="tb-mi tb-static">${tbSvg('clock')}<span>Hours today<small>On since ${tbClock(on)} · ${tbDur(on)}</small></span></div>
+    <button type="button" class="tb-mi out" data-m="o">${tbSvg('out')}Sign out</button>`;
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { tbClose(); const m = b.dataset.m; if(m === 'p') c.profile(); else if(m === 'x') c.extra.go(); else c.signOut(); });
+}
+function tbPaint(){
+  const c = TB.cfg; if(!c || !document.getElementById('tbBar')) return;
+  document.getElementById('tbMe').textContent = c.initials();
+  const t = document.getElementById('tbTime');
+  t.querySelector('b').textContent = 'On for ' + tbDur(c.onSince);
+  t.title = 'Signed in today at ' + tbClock(c.onSince);
+  // who's online (admin only: only the admin can read the sign-in times)
+  const st = document.getElementById('tbStack'), on = c.online ? (c.online() || null) : null;
+  if(!on){ st.classList.add('hidden'); }
+  else{
+    st.classList.remove('hidden');
+    st.title = on.length ? 'Online now: ' + on.map(x => x.label).join(', ') : 'Nobody else is online right now';
+    st.innerHTML = on.length ? on.slice(0, 3).map((x, i) => `<span class="${['a', 'b', 'c'][i]}">${tbEsc(x.ini)}</span>`).join('')
+      + (on.length > 3 ? `<span class="k">+${on.length - 3}</span>` : '') + `<em data-n="${on.length}">${on.length} online</em>`
+      : `<em class="z" data-n="0">0 online</em>`;
+  }
+  const al = tbAlerts();
+  document.getElementById('tbDot').classList.toggle('on', al.some(a => !TB.seen.has(a.key)));
+  if(TB.open === 'bell') tbPaintBell();
+}
+
+/* Relay's data for the top bar */
+let tbOnline = null, tbOnlineAt = 0;
+async function tbLoadOnline(){
+  if(!me || me.role !== 'admin' || Date.now() - tbOnlineAt < 90000) return;
+  tbOnlineAt = Date.now();
+  try{
+    const snap = await FB.getDocs(FB.query(FB.collection(db, 'sessions'), FB.where('last', '>=', new Date(Date.now() - 5 * 60000))));
+    const s = new Set();
+    snap.docs.forEach(d => { const x = d.data(), id = String(x.emp || '').toUpperCase(); if(id && Date.now() - ms(x.last) < 5 * 60000) s.add(id); });
+    tbOnline = [...s];
+  }catch(e){ console.error('top bar: online', e); if(v2Ov && v2Ov.online) tbOnline = [...v2Ov.online]; }
+  tbPaint();
+}
+function tbRelayGo(t, extra){ tab = t; if(extra) extra(); draw(); window.scrollTo({ top:0, behavior:'smooth' }); }
+function tbRelayAlerts(){
+  if(!me) return [];
+  const D = 86400000, out = [];
+  if(me.role === 'closer'){
+    const newPool = pool().filter(l => Date.now() - ms(l.addedAt) < D);
+    out.push({ key:'pool:' + newPool.length, n:newPool.length, text:`new lead${newPool.length === 1 ? '' : 's'} in the pool`, sub:'Added in the last 24 hours', go:() => tbRelayGo('pool') });
+    const late = mineC().filter(v2overdue);
+    out.push({ key:'late:' + late.length, n:late.length, tone:'red', text:`follow-up${late.length === 1 ? ' is' : 's are'} late`, sub:late[0] ? `Oldest: ${late[0].venue}` : '', go:() => tbRelayGo('fu') });
+  }else if(me.role === 'finder'){
+    const sold = mineF().filter(l => l.status === 'sold' && Date.now() - ms(l.updatedAt) < 7 * D);
+    out.push({ key:'sold:' + sold.length, n:sold.length, tone:'ol', text:`of your leads got sold`, sub:'In the last 7 days', go:() => tbRelayGo('all', () => { v2soF = 'sold'; }) });
+    const left = batch.filter(b => b.stage === 'batch').length;
+    if(left < 10) out.push({ key:'low:' + left, n:Math.max(left, 1), tone:'red', text:left ? `left in your batch` : 'Your batch is empty', sub:'Request more to keep calling', go:() => tbRelayGo('req') });
+  }else if(me.role === 'admin'){
+    const st = stale();
+    out.push({ key:'stale:' + st.length, n:st.length, tone:'red', text:`lead${st.length === 1 ? '' : 's'} stuck ${STALE_DAYS}+ days`, sub:'Nobody has touched them', go:() => tbRelayGo('stale') });
+    const old = pool().filter(l => Date.now() - ms(l.addedAt) > 3 * D);
+    out.push({ key:'old:' + old.length, n:old.length, text:`waiting in the pool 3+ days`, sub:'Second Leg hasn’t claimed them', go:() => tbRelayGo('board') });
+    const g = v2Ov && typeof v2Ov.grave === 'number' ? v2Ov.grave : 0;
+    out.push({ key:'grave:' + g, n:g, text:`dead lead${g === 1 ? '' : 's'} back from fieldwork`, sub:'Ready to reuse in the Ledger', go:() => { location.href = '../ledger/#/dead'; } });
+  }
+  return out;
+}
+function tbRelaySetup(){
+  if(!me) return;
+  document.body.classList.add('tb-on');
+  tbSetup({
+    mount: $('barRight'), where:'afterbegin', id: me.name,
+    name: () => nameOf(me.name) || (profile && profile.fullName) || me.name,
+    initials: () => v2initials(me.name) || me.name.slice(0, 2),
+    onSince: tbOnSince(me.name),
+    online: () => me.role === 'admin' ? (tbOnline || (v2Ov && v2Ov.online ? [...v2Ov.online] : [])).map(id => ({ ini:v2initials(id) || id.slice(0, 2), label:nameOf(id) || id })) : null,
+    onOnline: () => { if(me.role === 'admin') tbRelayGo('people'); },
+    alerts: tbRelayAlerts,
+    profile: me.role === 'admin' ? null : () => openProfile(false),
+    extra: me.role === 'admin' ? { label:'Open the Ledger', go:() => { location.href = '../ledger/'; } } : null,
+    signOut: () => { const b = $('leave') || $('rOut'); if(b) b.click(); }
+  });
+  tbLoadOnline();
+}
+const tbOldChip = paintChip;
+paintChip = function(){
+  if(!me) return;
+  if(!document.getElementById('tbBar') || TB.cfg.id !== me.name) tbRelaySetup(); else tbPaint();
+  tbLoadOnline();
 };
 
 setInterval(() => { if(me){ paintChip(); } }, 60000);
