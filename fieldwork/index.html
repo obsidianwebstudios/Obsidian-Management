@@ -1506,6 +1506,14 @@ body.fw-side #rHome.fw-on{background:#151515;border-color:#151515;color:#A3A796}
   .bar .tab{flex:1 0 auto;justify-content:center;padding:0 9px;font-size:13px;gap:6px}
   .bar .tab b{min-width:18px;height:18px;font-size:11px;padding:0 5px}
 }
+/* phones: keep the bottom bar on its own layer (stops iPhone Safari flashing it blank/black while scrolling)
+   and make Second Leg's 4 buttons fit without sideways scrolling */
+@media (max-width:760px){
+  .bar .tabs{transform:translateZ(0);-webkit-transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;will-change:transform;overflow:hidden !important}
+  body.c-role .bar .tab{padding:0 7px;gap:5px;font-size:12.5px}
+  body.c-role .bar .tab::before{display:none}
+  body.c-role .bar .tab > svg{display:none}
+}
 
 </style>
 </head>
