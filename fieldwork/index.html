@@ -1345,47 +1345,45 @@ body.split-on .wrap,body.prof-open .wrap,.wrap{max-width:none}
 .bar::before,.appbar::before{display:none !important}
 
 /* ── Glass hover on arrow boxes ── */
-.gx-card{position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease;will-change:transform}
-.gx-card.gx-on{transform:translateY(-6px) scale(1.035);z-index:6;box-shadow:0 26px 50px -18px rgba(20,20,20,.35)}
+.gx-card{position:relative;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease;will-change:transform}
+.gx-card.gx-on{transform:translateY(-10px) scale(1.15);z-index:6;box-shadow:0 34px 60px -20px rgba(20,20,20,.4)}
 .gx-card > :not(.gx):not(.gx-blobs){transition:filter .35s ease,opacity .35s ease}
-.gx-card.gx-on > :not(.gx):not(.gx-blobs){filter:blur(7px);opacity:.55}
-.gx-blobs{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s ease;z-index:1}
+.gx-card.gx-on > :not(.gx):not(.gx-blobs){filter:blur(8px);opacity:.35}
+.gx-blobs{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s ease;z-index:1;filter:blur(18px)}
 .gx-blobs i{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#C9CDB5 0,#9A9F85 45%,#6F7460 100%)}
-.gx-blobs i:nth-child(1){width:170px;height:170px;top:-40px;right:-30px}
-.gx-blobs i:nth-child(2){width:110px;height:110px;top:70px;left:30%;opacity:.9}
-.gx-blobs i:nth-child(3){width:80px;height:80px;top:10px;left:-14px;opacity:.75}
+.gx-blobs i:nth-child(1){width:170px;height:170px;bottom:-30px;left:-20px}
+.gx-blobs i:nth-child(2){width:120px;height:120px;top:-30px;right:20%;opacity:.6}
+.gx-blobs i:nth-child(3){width:90px;height:90px;bottom:10px;right:-10px;opacity:.5}
 .gx-card.gx-on .gx-blobs{opacity:1}
-.gx{position:absolute;inset:8px;z-index:2;border-radius:calc(var(--gx-r,26px) - 6px);display:flex;flex-direction:column;gap:10px;padding:16px 16px 0;
-  background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
-  border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
-  opacity:0;transform:translateY(18px);pointer-events:none;transition:opacity .3s ease,transform .35s cubic-bezier(.2,.8,.2,1);font-family:'Inter Tight',system-ui,sans-serif;color:#151515}
-.gx-card.gx-on .gx{opacity:1;transform:none;pointer-events:auto}
+.gx{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;padding:22px;
+  background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(232,234,224,.45));
+  opacity:0;pointer-events:none;transition:opacity .35s ease;font-family:'Inter Tight',system-ui,sans-serif;color:#151515}
+.gx-card.gx-on .gx{opacity:1;pointer-events:auto}
 .gx-card.gx-now,.gx-card.gx-now .gx,.gx-card.gx-now > *{transition:none !important}
 .gx-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.gx-top b{display:block;font-size:15px;font-weight:500;letter-spacing:-.01em}
-.gx-top small{display:block;font-size:11.5px;opacity:.6;margin-top:2px}
-.gx-go{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.gx-top b{display:block;font-size:16px;font-weight:500;letter-spacing:-.01em}
+.gx-top small{display:block;font-size:12px;opacity:.6;margin-top:3px}
+.gx-go{flex:none;width:42px;height:42px;border-radius:50%;background:#E6E7E9;display:grid;place-items:center;cursor:pointer}
 .gx-go svg{width:16px;height:16px;stroke:#151515;fill:none;stroke-width:2}
-.gx-tiles{flex:1;display:flex;align-items:flex-end;gap:8px;min-height:0}
-.gx-t{flex:1;min-height:64px;border-radius:20px 20px 0 0;background:rgba(255,255,255,.55);padding:12px 12px 0;display:flex;flex-direction:column;
-  animation:gxUp .5s cubic-bezier(.2,.8,.2,1) both}
-.gx-t:nth-child(2){animation-delay:.05s}.gx-t:nth-child(3){animation-delay:.1s}.gx-t:nth-child(4){animation-delay:.15s}
-.gx-t strong{font-size:22px;font-weight:400;letter-spacing:-.02em;line-height:1}
-.gx-t span{font-size:11px;opacity:.65;margin-top:4px;line-height:1.2}
-.gx-t.hi{background:#818576;color:#fff}
-.gx-t.hi span{opacity:.85}
-@keyframes gxUp{from{transform:translateY(40%);opacity:0}to{transform:none;opacity:1}}
-.gx-act{margin:0 0 12px;border:0;border-radius:999px;background:#151515;color:#fff;font:500 13px 'Inter Tight',system-ui,sans-serif;padding:11px;cursor:pointer}
-.gx-card:has(.gx-act) .gx-t{border-radius:20px}
-.gx-card:has(.gx-act) .gx-tiles{align-items:stretch}
-.gx-card:has(.gx-act) .gx-t{height:auto !important}
+.gx-grid{margin-top:auto;display:grid;grid-template-columns:repeat(var(--n,3),1fr)}
+.gx-c{padding:4px 12px;border-left:1px solid rgba(0,0,0,.13);min-width:0;opacity:0;transform:translateY(10px)}
+.gx-c:first-child{border:0;padding-left:0}
+.gx-card.gx-on .gx-c{animation:gxIn .45s cubic-bezier(.2,.8,.2,1) forwards}
+.gx-card.gx-on .gx-c:nth-child(2){animation-delay:.06s}.gx-card.gx-on .gx-c:nth-child(3){animation-delay:.12s}
+.gx-card.gx-now .gx-c{animation:none;opacity:1;transform:none}
+.gx-c strong{display:block;font-size:40px;font-weight:300;letter-spacing:-.03em;line-height:1.05}
+.gx-c span{display:block;font-size:12px;opacity:.65;margin-top:4px;line-height:1.25}
+@keyframes gxIn{to{opacity:1;transform:none}}
+.gx-act{margin-top:14px;border:0;border-radius:999px;background:#151515;color:#fff;font:500 13px 'Inter Tight',system-ui,sans-serif;padding:11px;cursor:pointer}
+.gx-card:has(.gx-act) .gx-c strong{font-size:32px}
 /* dark boxes */
-.gx-card.dark .gx,.gx-card.ov-dark .gx{background:rgba(28,28,28,.45);border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);color:#fff}
-.gx-card.dark .gx-t,.gx-card.ov-dark .gx-t{background:rgba(255,255,255,.1)}
-.gx-card.dark .gx-t.hi,.gx-card.ov-dark .gx-t.hi{background:#DFE1D3;color:#151515}
+.gx-card.dark .gx,.gx-card.ov-dark .gx{background:linear-gradient(135deg,rgba(40,41,36,.55),rgba(21,21,21,.6));color:#fff}
+.gx-card.dark .gx-go,.gx-card.ov-dark .gx-go{background:#fff}
+.gx-card.dark .gx-c,.gx-card.ov-dark .gx-c{border-color:rgba(255,255,255,.18)}
 .gx-card.dark .gx-act,.gx-card.ov-dark .gx-act{background:#fff;color:#151515}
-.gx-card.dark .gx-blobs i,.gx-card.ov-dark .gx-blobs i{background:radial-gradient(circle at 35% 30%,#B9BDA5 0,#818576 50%,#4A4D40 100%)}
-@media (prefers-reduced-motion:reduce){.gx-card,.gx,.gx-t{transition:none !important;animation:none !important}.gx-card.gx-on{transform:none}}
+.gx-card.dark .gx-blobs i,.gx-card.ov-dark .gx-blobs i{background:radial-gradient(circle at 35% 30%,#B9BDA5 0,#818576 50%,#4A4D40 100%);opacity:.55}
+@media (max-width:700px){.gx-card.gx-on{transform:translateY(-4px) scale(1.03)}.gx-c strong{font-size:30px}}
+@media (prefers-reduced-motion:reduce){.gx-card,.gx,.gx-c{transition:none !important;animation:none !important;opacity:1;transform:none}.gx-card.gx-on{transform:none}}
 
 </style>
 </head>
@@ -5109,8 +5107,7 @@ function v2AdmTop(){
     card.insertAdjacentHTML('beforeend', `<span class="gx-blobs" aria-hidden="true"><i></i><i></i><i></i></span>
       <div class="gx" data-sig="${esc2(sig)}" aria-hidden="true">
         <div class="gx-top"><div><b>${esc2(keyOf(card))}</b><small>${esc2(sub)}</small></div><span class="gx-go">${go.innerHTML}</span></div>
-        <div class="gx-tiles">${tiles.map((t, i) => `<div class="gx-t ${i === top && nums[i] ? 'hi' : ''}" style="height:${Math.round(46 + 54 * nums[i] / mx)}%">
-          <strong>${esc2(t[0])}</strong><span>${esc2(t[1])}</span></div>`).join('')}</div>
+        <div class="gx-grid" style="--n:${tiles.length}">${tiles.map((t, i) => `<div class="gx-c"><strong>${esc2(t[0])}</strong><span>${esc2(t[1])}</span></div>`).join('')}</div>
         ${act ? `<button class="gx-act" type="button">${esc2(act.textContent.trim())}</button>` : ''}
       </div>`);
     const g = card.querySelector(':scope > .gx');
