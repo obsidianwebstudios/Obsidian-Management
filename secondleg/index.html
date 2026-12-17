@@ -1500,6 +1500,12 @@ body.ana-admin .tb-stack em::after{content:none}
 @media (min-width:761px){body.fw-side #tabs{display:none !important}}
 body.fw-side #rHome.on{background:#F5F5F6;border-color:#fff;color:#151515}
 body.fw-side #rHome.fw-on{background:#151515;border-color:#151515;color:#A3A796}
+/* phones: bottom menu bar stays inside the screen */
+@media (max-width:760px){
+  .bar .tabs{width:auto !important;box-sizing:border-box}
+  .bar .tab{flex:1 0 auto;justify-content:center;padding:0 9px;font-size:13px;gap:6px}
+  .bar .tab b{min-width:18px;height:18px;font-size:11px;padding:0 5px}
+}
 
 </style>
 </head>
