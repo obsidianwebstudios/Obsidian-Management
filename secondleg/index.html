@@ -1260,6 +1260,13 @@ body.prof-open .bar .tabs,body.prof-open .bar .find{display:none}
 @media (max-width:1100px){ .v2-gso{grid-template-columns:1fr} }
 @media (max-width:760px){ .v2-so th:nth-child(2),.v2-so td:nth-child(2),.v2-so th:nth-child(3),.v2-so td:nth-child(3),.v2-so th:nth-child(4),.v2-so td:nth-child(4){display:none} .v2-so tr.v2-notes td{display:table-cell} }
 
+/* second leg lists */
+body.v2-on.v2-ownfind .bar .find{display:none}
+.v2-selside{position:sticky;top:96px}
+.v2-mi td .v2-st+.v2-st{margin-left:4px}
+@media (max-width:760px){ .v2-mi th:nth-child(2),.v2-mi td:nth-child(2),.v2-mi th:nth-child(4),.v2-mi td:nth-child(4),.v2-mi th:nth-child(5),.v2-mi td:nth-child(5){display:none} .v2-selside{position:static} .v2-t.v2-mi th:nth-child(3),.v2-t.v2-mi td:nth-child(3){display:table-cell} }
+.bar .tab b,.bar .tab.on b{background:#2F6BFF !important;color:#fff !important}
+
 /* top bar like the design: logo in the bar, chip + avatar on the right */
 .bar::before{content:"";width:46px;height:46px;border-radius:50%;flex:none;background:#151515 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A3A796' stroke-width='1.8'%3E%3Cpath d='M12 2 21 7v10l-9 5-9-5V7z'/%3E%3Cpath d='M12 2v20M3 7l9 5 9-5'/%3E%3C/svg%3E") center/20px no-repeat;order:0}
 .rail .logo{display:none}
@@ -4019,7 +4026,7 @@ const v2day = v => { const t = ms(v); return t ? istDay(t) === istDay(Date.now()
 function v2On(){
   if(!me || tab === 'profile') return false;
   if(me.role === 'finder') return tab === 'batch' || tab === 'retry' || tab === 'req' || tab === 'all';
-  if(me.role === 'closer') return tab === 'pool';
+  if(me.role === 'closer') return tab === 'pool' || tab === 'mine' || tab === 'fu' || tab === 'won';
   return tab === 'overview' || tab === 'people';
 }
 
@@ -4041,8 +4048,9 @@ function v2Render(){
   if(v2Busy()) return;
   const v = $('v2');
   if(me.role === 'finder') v.innerHTML = tab === 'all' ? v2SentOn() : v2Field();
-  else if(me.role === 'closer') v.innerHTML = v2Pool();
+  else if(me.role === 'closer') v.innerHTML = tab === 'pool' ? v2Pool() : v2Mine();
   else v.innerHTML = tab === 'people' ? v2Staff() : v2Overview();
+  document.body.classList.toggle('v2-ownfind', !!v.querySelector('.v2-search'));
   v2Wire(v);
 }
 
@@ -4320,6 +4328,89 @@ function v2Pool(){
   </div>`;
 }
 
+/* ─────────────────────── SECOND LEG: MY PIPELINE / FOLLOW-UPS / WON ─────────────────────── */
+const v2miF = { mine:'all', fu:'call_back', won:'sold' };
+let v2miN = 20;
+const V2_MIF = [['all', 'All', () => true], ['claimed', 'Claimed', l => l.status === 'claimed' || l.status === 'no_answer'], ['call_back', 'Talking', l => l.status === 'call_back'],
+  ['interested', 'Proposal sent', l => l.status === 'interested'], ['sold', 'Won', l => l.status === 'sold'], ['declined', 'Not interested', l => l.status === 'declined']];
+const V2_STG = { claimed:['Claimed', 'dk'], no_answer:['No answer', 'dash'], call_back:['Talking', 'bl'], interested:['Proposal sent', 'ol'], sold:['Won', 'won'], declined:['Not interested', 'pe'] };
+function v2SelCard(s){
+  if(!s) return `<div class="v2-card v2-empty"><b>Nothing selected</b><p class="v2-dim">Tap a lead in the list to work it.</p></div>`;
+  const next = V2_NEXT[s.status], thread = s.thread || [];
+  return `<div class="v2-card v2-selside">
+    <p class="v2-eyebrow">SELECTED · CLAIMED ${esc(ago(s.claimedAt).toUpperCase())}</p>
+    <h2 class="v2-h2">${esc(s.venue)}</h2>
+    <p class="v2-dim">${esc([s.address, s.addedByName ? 'found by ' + v2first(s.addedByName) : ''].filter(Boolean).join(' · '))}</p>
+    ${thread.length ? `<div class="v2-fn">${thread.slice(-3).map(m => `<small>${m.role === 'finder' ? 'Fieldwork note' : esc(v2first(m.author))}</small><p>“${esc(m.text)}”</p>`).join('')}</div>` : ''}
+    <a class="v2-btn dk ico wide" href="${tel(s.phone)}">${v2svg('call')}Call ${esc(s.phone)}</a>
+    ${next ? `<button class="v2-btn ol wide" data-v="out" data-k="${next[0]}" data-id="${s.id}">${next[1]}</button>` : ''}
+    ${s.status === 'sold' ? `<p class="v2-dim">Won ${esc(ago(s.updatedAt))}. Nice work.</p>` : s.status === 'declined' ? `<p class="v2-dim">Marked not interested ${esc(ago(s.updatedAt))}.</p>
+      <button class="v2-btn wide" data-v="out" data-k="call_back" data-id="${s.id}">Try again: move to Talking</button>` : `
+    <div class="v2-row"><button class="v2-btn flex" data-v="out" data-k="call_back" data-id="${s.id}">Set follow-up</button>
+      <button class="v2-btn flex" data-v="out" data-k="no_answer" data-id="${s.id}">No answer</button></div>
+    <div class="v2-row"><a class="v2-btn flex ico" href="${wa(s.phone)}" target="_blank" rel="noopener">${ICON.wa}WhatsApp</a>
+      <button class="v2-btn flex" data-v="out" data-k="declined" data-id="${s.id}">Not interested</button></div>
+    <button class="v2-btn pe wide" data-v="rel" data-id="${s.id}">Release back to pool</button>`}
+    <div class="v2-say"><input id="v2Say" class="v2-in" placeholder="Add a note…"><button class="v2-btn" data-v="say" data-id="${s.id}">Save</button></div>
+  </div>`;
+}
+function v2Mine(){
+  const mine = mineC();
+  const mode = tab, fk = v2miF[mode] || 'all';
+  const won = mine.filter(l => l.status === 'sold'), wonM = won.filter(l => v2month(l.updatedAt));
+  const open = mine.filter(l => ['claimed', 'no_answer', 'call_back', 'interested'].includes(l.status));
+  const fu = mine.filter(l => l.status === 'call_back').sort((a, b) => ms(a.updatedAt) - ms(b.updatedAt));
+  const late = fu.filter(v2overdue), lateDays = late[0] ? Math.floor((Date.now() - ms(late[0].updatedAt)) / 86400000) : 0;
+  const dec = mine.filter(l => l.status === 'declined').length;
+  const closeRate = mine.length ? Math.round(won.length / mine.length * 100) : 0;
+  const winPct = (won.length + open.length) ? Math.round(won.length / (won.length + open.length) * 100) : 0;
+  const f = V2_MIF.find(x => x[0] === fk) || V2_MIF[0];
+  let list = matchTerm(mine.filter(f[2]));
+  list.sort(mode === 'fu' ? (a, b) => ms(a.updatedAt) - ms(b.updatedAt) : (a, b) => ms(b.updatedAt) - ms(a.updatedAt));
+  if(!list.some(l => l.id === v2Sel)) v2Sel = (list[0] || {}).id || null;
+  const shown = list.slice(0, v2miN);
+  const rows = shown.map(l => {
+    const st = V2_STG[l.status] || [l.status, ''], od = v2overdue(l) ? Math.floor((Date.now() - ms(l.updatedAt)) / 86400000) : 0;
+    return `<tr class="pick ${l.id === v2Sel ? 'on' : ''}" data-v="sel" data-id="${l.id}"><td><b>${esc(l.venue)}</b><small>${esc(l.address || '')}</small></td>
+      <td class="mono">${esc(l.phone || '')}</td>
+      <td><span class="v2-st ${st[1]}">${st[0]}${l.status === 'no_answer' && l.tries ? ' ×' + l.tries : ''}</span>${od ? ` <span class="v2-st pe">${od} day${od === 1 ? '' : 's'} overdue</span>` : ''}</td>
+      <td>${esc(ago(l.updatedAt))}</td><td>${l.addedByName ? esc(v2first(l.addedByName)) : '—'}</td>
+      <td><span class="v2-nb">${v2svg('note')}${(l.thread || []).length}</span></td></tr>`;
+  }).join('');
+  const title = mode === 'fu' ? `Follow-ups <span class="v2-soft">· ${fu.length} due</span>` : mode === 'won' ? `Won <span class="v2-soft">· ${won.length}</span>`
+    : `My pipeline <span class="v2-soft">· ${mine.length} lead${mine.length === 1 ? '' : 's'}</span>`;
+  const sub = mode === 'fu' ? 'Leads you said you’d call back, oldest first' : mode === 'won' ? 'Every lead you’ve closed' : 'Everything you’ve claimed, from first call to won';
+  const segs = Math.max(1, Math.min(fu.length || 1, 8));
+  return `
+  <div class="v2-head">
+    <div><h1 class="v2-h1">${title}</h1><p class="v2-sub">${sub}</p></div>
+    <div class="v2-acts"><label class="v2-search">${v2svg('search')}<input id="v2MiFind" placeholder="Search name or number…" value="${esc(term)}"></label></div>
+  </div>
+  <div class="v2-g3b">
+    <div class="v2-hero"><span class="v2-glass"></span><span class="v2-glass b"></span>
+      <small>In your pipeline</small><div class="v2-big">${String(open.length).padStart(2, '0')}<em>open</em></div>
+      <small>${mine.filter(l => l.status === 'claimed' || l.status === 'no_answer').length} claimed · ${fu.length} talking · ${mine.filter(l => l.status === 'interested').length} proposal${mine.filter(l => l.status === 'interested').length === 1 ? '' : 's'} out</small>
+      ${v2bars(winPct, winPct + '% won')}</div>
+    <div class="v2-card"><div class="v2-cap2"><small>Follow-ups due</small><button class="v2-go" data-v="tab" data-k="fu" aria-label="Open follow-ups">${v2svg('arrow')}</button></div>
+      <div class="v2-mid">${String(fu.length).padStart(2, '0')}</div>
+      <small class="v2-dim">${late[0] ? `${esc(late[0].venue)} is ${lateDays} day${lateDays === 1 ? '' : 's'} overdue` : fu.length ? 'All on time' : 'Nothing due'}</small>
+      <div class="v2-segs">${Array.from({ length: segs }, (_, i) => `<i class="${i < late.length ? 'on' : ''}"></i>`).join('')}</div></div>
+    <div class="v2-card dark"><div class="v2-cap2"><small>Won this month</small><button class="v2-go w" data-v="tab" data-k="won" aria-label="Open won">${v2svg('arrow')}</button></div>
+      <div class="v2-mid">${String(wonM.length).padStart(2, '0')}</div>
+      <small>${dec} not interested · ${mine.length} claimed all time</small><span class="v2-chip">${closeRate}% close rate</span></div>
+  </div>
+  <div class="v2-gso">
+    <div class="v2-card"><div class="v2-cap">${v2ico('db')}<h3>Your leads</h3><small class="v2-dim">tap a row to work it</small></div>
+      <div class="v2-fps">${V2_MIF.map(([k, l, fn]) => `<button class="v2-fp ${fk === k ? 'on' : ''}" data-v="mif" data-k="${k}">${l} ${mine.filter(fn).length}</button>`).join('')}</div>
+      <div class="v2-scroll">${!ready ? '<div class="v2-skel" style="height:200px"></div>' : shown.length
+        ? `<table class="v2-t v2-mi"><thead><tr><th>Business</th><th>Phone</th><th>Stage</th><th>Last touched</th><th>Found by</th><th>Notes</th></tr></thead><tbody>${rows}</tbody></table>`
+        : `<p class="v2-dim v2-pad">${term ? 'No lead here with that name or number.' : mode === 'fu' && fk === 'call_back' ? 'No follow-ups. Leads you set a follow-up for show up here.' : mode === 'won' && fk === 'sold' ? 'No wins yet. Leads you mark as won show up here.' : mine.length ? 'Nothing in this group.' : 'Nothing claimed yet. Claim a lead from the Pool to start.'}</p>`}</div>
+      ${list.length ? `<div class="v2-row" style="justify-content:space-between"><small class="v2-dim">Showing ${shown.length} of ${list.length}</small>${list.length > shown.length ? '<button class="v2-btn sm" data-v="mimore">Show more</button>' : ''}</div>` : ''}
+    </div>
+    ${v2SelCard(mine.find(l => l.id === v2Sel))}
+  </div>`;
+}
+
 /* ─────────────────────────── ADMIN OVERVIEW ─────────────────────────── */
 async function v2LoadOv(){
   if(v2OvLoading) return;
@@ -4589,6 +4680,8 @@ function v2Wire(root){
   on('v2StFind', 'oninput', e => { v2stFind = e.target.value; const pos = e.target.selectionStart; v2Render(); const n = $('v2StFind'); if(n){ n.focus(); n.setSelectionRange(pos, pos); } });
   on('v2SoFind', 'oninput', e => { term = e.target.value.trim(); $('findInput').value = term; $('findClear').classList.toggle('hidden', !term); const pos = e.target.selectionStart; v2Render(); const n = $('v2SoFind'); if(n){ n.focus(); n.setSelectionRange(pos, pos); } });
   root.querySelectorAll('[id^="v2SoSay_"]').forEach(i => i.onkeydown = e => { if(e.key === 'Enter'){ const b = root.querySelector(`[data-v="sosay"][data-id="${i.id.slice(8)}"]`); if(b) b.click(); } });
+  on('v2MiFind', 'oninput', e => { term = e.target.value.trim(); $('findInput').value = term; $('findClear').classList.toggle('hidden', !term); const pos = e.target.selectionStart; v2Render(); const n = $('v2MiFind'); if(n){ n.focus(); n.setSelectionRange(pos, pos); } });
+  on('v2Say', 'onkeydown', e => { if(e.key === 'Enter'){ const b = root.querySelector('[data-v="say"]'); if(b) b.click(); } });
   on('v2Find', 'onkeydown', e => { if(e.key === 'Enter'){ term = e.target.value.trim(); $('findInput').value = term; $('findClear').classList.toggle('hidden', !term); tab = 'board'; draw(); } });
   root.querySelectorAll('[data-v]').forEach(el => el.addEventListener('click', ev => {
     const v = el.dataset.v, id = el.dataset.id, k = el.dataset.k;
@@ -4602,7 +4695,7 @@ function v2Wire(root){
     if(v === 'dead'){ const w = $('v2Why'); markDead(id, w ? w.value : null); return; }
     if(v === 'undo'){ undoDead(id); return; }
     if(v === 'claim'){ v2Sel = id; claim(id); return; }
-    if(v === 'sel'){ v2Sel = id; v2Render(); return; }
+    if(v === 'sel'){ v2Sel = id; v2Render(); if(innerWidth < 1100){ const c = document.querySelector('.v2-selside'); if(c) c.scrollIntoView({ behavior:'smooth', block:'start' }); } return; }
     if(v === 'out'){ setOutcome(id, k); return; }
     if(v === 'rel'){ release(id); return; }
     if(v === 'say'){ const i = $('v2Say'); const t = i ? i.value.trim() : ''; if(!t) return; i.value = ''; i.blur(); post(id, t); return; }
@@ -4614,6 +4707,8 @@ function v2Wire(root){
     if(v === 'somore'){ v2soN += 20; v2Render(); return; }
     if(v === 'notes'){ v2soOpen.has(id) ? v2soOpen.delete(id) : v2soOpen.add(id); v2Render(); const i = $('v2SoSay_' + id); if(i) i.focus(); return; }
     if(v === 'sosay'){ const i = $('v2SoSay_' + id); const t = i ? i.value.trim() : ''; if(!t) return; i.value = ''; i.blur(); post(id, t); return; }
+    if(v === 'mif'){ v2miF[tab] = k; v2miN = 20; v2Render(); return; }
+    if(v === 'mimore'){ v2miN += 20; v2Render(); return; }
     if(v === 'later'){ v2Alert++; v2Render(); return; }
   }));
 }
