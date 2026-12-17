@@ -2162,6 +2162,13 @@ function wireOutcomes(root){
 function enter(){
   const finder = me.role === 'finder';
   tab = me.role === 'admin' ? 'overview' : (finder ? 'batch' : 'pool');
+  // A refresh keeps you on the page you were on (remembered for this browser tab only).
+  try{
+    const saved = sessionStorage.getItem('relayTab:' + me.name);
+    const ok = { admin:['overview','board','people','stale','outcomes','access','hours'], closer:['pool','mine','fu','won'], finder:['batch','req','retry','dead','all'] }[me.role] || [];
+    if(saved === 'profile') v2WantProfile = true;
+    else if(ok.includes(saved)){ tab = saved; if(saved === 'retry') v2Filter = 'retry'; }
+  }catch(e){}
   document.body.classList.toggle('c-role', me.role === 'closer');
   document.body.classList.toggle('a-role', me.role === 'admin');
   document.body.classList.toggle('f-role', finder);
@@ -2508,6 +2515,7 @@ function people(){
 
 function draw(){
   if(!me) return;
+  v2SaveTab();
   if(tab === 'profile'){ $('v2').classList.add('hidden'); drawBase(); return; }
   const on = v2On();
   v2Show(on);
@@ -3583,12 +3591,14 @@ async function loadProfile(){
     return;
   }
   if(!profileDone(profile)) openProfile(true);
+  else if(v2WantProfile){ v2WantProfile = false; openProfile(false); }
 }
 
 function openProfile(first){
   profileFirst = !!first;
   profEditing = false;
   tab = 'profile';
+  v2SaveTab();
   ['v2','headline','split','barRow','panel'].forEach(id => $(id).classList.add('hidden'));
   document.body.classList.add('prof-open');
   $('profileView').classList.remove('hidden');
@@ -3961,6 +3971,8 @@ function railSync(){
    Every button calls the same functions the old screens used.
    ══════════════════════════════════════════════════════════════ */
 const V2_SIGNED = Date.now();
+let v2WantProfile = false;
+function v2SaveTab(){ try{ if(me) sessionStorage.setItem('relayTab:' + me.name, tab); }catch(e){} }
 let v2Cur = null;          // fieldwork: the business being called now
 let v2Filter = 'all';      // fieldwork table: all | todo | retry
 let v2Sel = null;          // second leg: the selected pipeline lead
@@ -4039,7 +4051,7 @@ function v2Field(){
   const dead = today.filter(b => b.stage === 'dead');
   const total = today.length + sent.length;
   const called = sent.length + dead.length + retry.length;
-  if(!todo.some(b => b.id === v2Cur)) v2Cur = (tab === 'retry' ? (retry[0] || todo[0]) : todo[0] || {}).id || null;
+  if(!todo.some(b => b.id === v2Cur)) v2Cur = ((tab === 'retry' ? (retry[0] || todo[0]) : todo[0]) || {}).id || null;
   const cur = todo.find(b => b.id === v2Cur);
   // the batch's state and niche, from the businesses in it
   const pick = arr => { const m = {}; arr.forEach(x => { if(x) m[x] = (m[x] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1])[0]; };
