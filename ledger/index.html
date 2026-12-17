@@ -3321,7 +3321,7 @@ function tbLedgerAlerts(){
 }
 function tbLedgerSetup(){
   if(!me) return;
-  document.body.classList.add('tb-on');
+  if(!document.body.classList.contains('tb-on')) document.body.classList.add('tb-on');
   tbSetup({
     mount: document.querySelector('.appbar-right'), where:'afterbegin', id: me.id,
     name: () => nameOf(me.id) || 'Admin', initials: () => tbIni(me.id) || 'AD',
