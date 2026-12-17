@@ -757,6 +757,48 @@
 @media (max-width:1100px){ .v2-pg{grid-template-columns:1fr} .v2-g4{grid-template-columns:1fr 1fr} }
 @media (max-width:760px){ .v2-g4{grid-template-columns:1fr 1fr;gap:10px} .v2-bigav{width:76px;height:76px;font-size:24px} .v2-nm{font-size:30px} .v2-prof-hero{min-height:0;gap:18px} .v2-idc{gap:16px} }
 
+/* sent on page */
+.v2-gso{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr);gap:16px;align-items:start}
+.v2-st.bl{background:#EEF2FE;color:var(--bl)}
+.v2-st.won{background:var(--o);color:#151515}
+.v2-nb{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid var(--ln);font:500 12.5px 'Inter Tight',system-ui,sans-serif;cursor:pointer;color:#151515}
+.v2-nb svg{width:14px;height:14px}
+.v2-nb.on{background:#151515;border-color:#151515;color:#fff}
+.v2-so tr.v2-notes td{background:#fff;border-radius:0 0 16px 16px}
+@media (max-width:1100px){ .v2-gso{grid-template-columns:1fr} }
+@media (max-width:760px){ .v2-so th:nth-child(2),.v2-so td:nth-child(2),.v2-so th:nth-child(3),.v2-so td:nth-child(3),.v2-so th:nth-child(4),.v2-so td:nth-child(4){display:none} .v2-so tr.v2-notes td{display:table-cell} }
+
+/* dead page */
+.v2-mid-s{font-size:30px;line-height:1.15;margin:6px 0 2px}
+.v2-mix{display:flex;flex-direction:column;gap:8px}
+.v2-mix-r{display:grid;grid-template-columns:120px 1fr 32px;align-items:center;gap:12px;font-size:13.5px}
+.v2-mix-r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2-mix-r div{height:16px;border-radius:5px;background:#E7E8EA;overflow:hidden}
+.v2-mix-r div i{display:block;height:100%;background:repeating-linear-gradient(135deg,#E0662F 0 2px,#F6CDB6 2px 6px);border-radius:5px}
+.v2-mix-r b{font-weight:500;text-align:right}
+@media (max-width:760px){ .v2-de th:nth-child(2),.v2-de td:nth-child(2),.v2-de th:nth-child(4),.v2-de td:nth-child(4){display:none} .v2-t.v2-de th:nth-child(3),.v2-t.v2-de td:nth-child(3){display:table-cell} }
+
+/* admin tabs with the new header */
+#v2top{display:flex;flex-direction:column;gap:16px;margin-bottom:16px}
+#v2top.hidden{display:none}
+.v2-admf{margin-top:2px}
+body.a-role .bar .find{display:none}
+body.v2-adm #headline,body.v2-adm #addSlot{display:none !important}
+body.v2-adm .split{display:block}
+body.v2-adm .split-list{background:none;border:0;box-shadow:none;padding:0}
+body.v2-adm #listSlot > .card,body.v2-adm #listSlot > .list,body.v2-adm #listSlot > .empty{background:#F5F5F6;border:1px solid #fff;border-radius:28px;box-shadow:0 6px 24px rgba(0,0,0,.05);padding:22px;margin-bottom:16px}
+body.v2-adm #listSlot > .list{display:flex;flex-direction:column;gap:10px}
+body.v2-adm #listSlot .card h2{font-size:17px;font-weight:500}
+body.v2-adm #listSlot .lead{background:#fff;border:1px solid #fff;border-radius:20px;box-shadow:none}
+body.v2-adm #listSlot .chip-st,body.v2-adm #listSlot .pin{border-radius:999px}
+
+/* second leg lists */
+body.v2-on.v2-ownfind .bar .find{display:none}
+.v2-selside{position:sticky;top:96px}
+.v2-mi td .v2-st+.v2-st{margin-left:4px}
+@media (max-width:760px){ .v2-mi th:nth-child(2),.v2-mi td:nth-child(2),.v2-mi th:nth-child(4),.v2-mi td:nth-child(4),.v2-mi th:nth-child(5),.v2-mi td:nth-child(5){display:none} .v2-selside{position:static} .v2-t.v2-mi th:nth-child(3),.v2-t.v2-mi td:nth-child(3){display:table-cell} }
+.bar .tab b,.bar .tab.on b{background:#2F6BFF !important;color:#fff !important}
+
 /* top bar like the design: logo in the bar, chip + avatar on the right */
 .bar::before{content:"";width:46px;height:46px;border-radius:50%;flex:none;background:#151515 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A3A796' stroke-width='1.8'%3E%3Cpath d='M12 2 21 7v10l-9 5-9-5V7z'/%3E%3Cpath d='M12 2v20M3 7l9 5 9-5'/%3E%3C/svg%3E") center/20px no-repeat;order:0}
 .rail .logo{display:none}
@@ -878,6 +920,10 @@ body.split-on .wrap,body.prof-open .wrap,.wrap{max-width:none}
 }
 .lg-main .tag{font-family:inherit;text-transform:none;letter-spacing:0}
 @media (max-width:760px){ .nav{overflow-x:auto;scrollbar-width:none;justify-content:flex-start} .nav a{flex:0 0 auto;padding:0 14px} .nav::-webkit-scrollbar{display:none} }
+.lg-mix-dead div i{background:repeating-linear-gradient(135deg,#E0662F 0 2px,#F6CDB6 2px 6px)}
+.lg-mix-r.lg-mix-dead{grid-template-columns:150px 1fr 40px;cursor:default}
+.lg-main .lead-row .pick{width:18px;height:18px;accent-color:#151515;flex:none}
+#gBack:disabled{opacity:.55}
 /* logo spot removed for now (new logo coming) */
 .bar::before,.appbar::before{display:none !important}
 
@@ -2853,6 +2899,74 @@ paintTabs = function(){
   });
   const g = $('bTabs').querySelector('[data-grave]');
   if(g) g.onclick = () => { grave = null; pendingGraveFilter = board.sid; };
+};
+
+/* ── Dead leads page, final design layout ── */
+openDead = function(){
+  view = 'dead';
+  if(!grave){
+    grave = { filter: pendingGraveFilter || '', rows:[], cursor:null, more:false, loading:false, count:null, picked:new Set(), busy:false };
+    pendingGraveFilter = '';
+  }
+  setChrome('dead', `<span class="crumb-now">Dead leads</span>`);
+  $('view').innerHTML = `
+    <div class="v2-head">
+      <div><h1 class="v2-h1">Dead leads <span class="v2-soft">· back with you</span></h1>
+        <p class="v2-sub">Businesses a fieldworker marked dead ${DEAD_DAYS}+ days ago. When a state runs out, put them back at the end of its line to be called again.</p></div>
+      <div class="v2-acts"><select id="gFilter" class="v2-sel pill" aria-label="Filter by state"></select></div>
+    </div>
+    <div class="v2-g3b">
+      <div class="v2-hero"><span class="v2-glass"></span><span class="v2-glass b"></span>
+        <small>Dead leads with you</small><div class="v2-big"><span id="gCount">–</span><em>businesses</em></div>
+        <small id="gHeroSub">Ready to reuse when fresh leads run out</small><div id="gHeroBars"></div></div>
+      <div class="v2-card"><div class="v2-cap2"><small>Top reason</small></div>
+        <div class="v2-mid v2-mid-s" id="gTop">—</div><small class="v2-dim" id="gTopSub">from the leads shown</small></div>
+      <div class="v2-card dark"><div class="v2-cap2"><small>Selected</small></div>
+        <div class="v2-mid" id="gSelN">00</div><small>Put them back at the end of their state’s line</small>
+        <button class="v2-btn ol wide" id="gBack" disabled style="margin-top:8px">Put back in line</button></div>
+    </div>
+    <div class="lg-grid">
+      <div class="v2-card lg-main">
+        <div class="v2-cap"><span class="v2-ico">${lvSvg('db')}</span><h3 id="gTitle">All states</h3><button class="v2-btn sm" id="gAll">Select all shown</button></div>
+        <div id="gList"></div>
+      </div>
+      <div class="v2-stack">
+        <div class="v2-card"><div class="v2-cap"><span class="v2-ico">${lvSvg('chart')}</span><h3>Why they died</h3></div><div id="gWhy"></div></div>
+        <div class="v2-card"><div class="v2-cap"><span class="v2-ico">${lvSvg('db')}</span><h3>By state</h3></div><div id="gStates"></div></div>
+      </div>
+    </div>`;
+  paintGraveFilter();
+  $('gFilter').onchange = e => { grave.filter = e.target.value; grave.picked.clear(); loadGrave(true); };
+  $('gAll').onclick = () => {
+    const all = grave.rows.length && grave.rows.every(b => grave.picked.has(b.id));
+    grave.rows.forEach(b => all ? grave.picked.delete(b.id) : grave.picked.add(b.id));
+    paintGrave();
+  };
+  $('gBack').onclick = () => putBack([...grave.picked]);
+  loadGrave(true);
+};
+
+const paintGraveBase = paintGrave;
+paintGrave = function(){
+  paintGraveBase();
+  if(!$('gWhy') || !grave) return;
+  const g = grave, rows = g.rows;
+  const WHY = { wrong_number:'Wrong number', not_interested:'Not interested', closed:'Closed / not a fit', deleted:'Deleted from the pile' };
+  const count = (key) => { const m = {}; rows.forEach(b => { const k = key(b); m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const mix = (arr, label) => { const mx = Math.max(1, ...arr.map(x => x[1]));
+    return arr.length ? `<div class="lg-mix">${arr.slice(0, 6).map(([k, c]) => `<div class="lg-mix-r lg-mix-dead"><span>${esc(label(k))}</span><div><i style="width:${Math.round(c / mx * 100)}%"></i></div><b>${c}</b></div>`).join('')}</div>`
+      : '<p class="v2-dim">Nothing here yet.</p>'; };
+  const reasons = count(b => b.deadReason || 'none'), sts = count(b => b.state || '');
+  $('gWhy').innerHTML = mix(reasons, k => WHY[k] || 'No reason given');
+  $('gStates').innerHTML = mix(sts, k => stateName(k) || '—');
+  const top = reasons[0];
+  $('gTop').textContent = top ? (WHY[top[0]] || 'No reason given') : '—';
+  $('gTopSub').textContent = top ? `${top[1]} of ${rows.length} shown · ${Math.round(top[1] / rows.length * 100)}%` : 'Nothing marked dead yet';
+  $('gSelN').textContent = String(g.picked.size).padStart(2, '0');
+  $('gTitle').textContent = g.filter ? stateName(g.filter) : 'All states';
+  const total = Number(String($('gCount').textContent).replace(/\D/g, '')) || rows.length;
+  $('gHeroBars').innerHTML = `<div class="v2-bars"><span style="--p:${total ? Math.round(g.picked.size / total * 100) : 0}%"></span><i>${g.picked.size} selected</i></div>`;
+  $('gAll').textContent = rows.length && rows.every(b => g.picked.has(b.id)) ? 'Clear selection' : 'Select all shown';
 };
 </script>
 </body>
