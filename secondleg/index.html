@@ -3303,8 +3303,8 @@ function drawTabs(){
       ? [['pool','Pool',pool().length],['mine','My pipeline',null],['fu','Follow-ups',mineC().filter(l => l.status === 'call_back').length],['won','Won',null]]
       : (() => {
           const f = finderSets(), vb = visibleBatch();
-          return [['batch','My batch',null],['req','Request data',null],
-                  ['retry','Retry list',vb.filter(b => b.stage === 'batch' && b.tries).length],
+          // Request data and Retry list are reached from My batch (Request more data box, Open retry list button)
+          return [['batch','My batch',null],
                   ['dead','Dead \u00b7 30 days',null],['all','Sent on',f.all.length]];
         })();
   $('tabs').innerHTML = defs.map(([k,label,n]) =>
