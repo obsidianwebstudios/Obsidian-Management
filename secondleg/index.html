@@ -4346,8 +4346,8 @@ function v2Field(){
 
   return `
   <div class="v2-head">
-    <div><h1 class="v2-h1">${title}</h1>
-      <p class="v2-sub">${esc(shift)} shift · ${String(WORK_START).padStart(2, '0')}:00–${WORK_END}:00 · signed in ${v2since(V2_SIGNED)}</p></div>
+    ${tab === 'batch' ? '<div></div>' /* My batch: no title, they know what they're working on */ : `<div><h1 class="v2-h1">${title}</h1>
+      <p class="v2-sub">${esc(shift)} shift · ${String(WORK_START).padStart(2, '0')}:00–${WORK_END}:00 · signed in ${v2since(V2_SIGNED)}</p></div>`}
     <div class="v2-acts"><span class="v2-chip ${full ? 'pe' : ''}">Requests today: ${used} of ${DAILY_BATCHES} used</span>
       <button class="v2-btn dk ico" data-v="tab" data-k="retry">${v2svg('retry')}Open retry list</button></div>
   </div>
