@@ -1343,6 +1343,9 @@ body.split-on .wrap,body.prof-open .wrap,.wrap{max-width:none}
 #rAdd{display:none !important}
 /* logo spot removed for now (new logo coming) */
 .bar::before,.appbar::before{display:none !important}
+/* side buttons sit in the middle of the left side; sign out stays at the bottom */
+.rail{padding-top:22px !important}
+.rail::before{content:'';flex:1}
 
 /* ── Glass hover on arrow boxes ── */
 .gx-card{position:relative;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease}
