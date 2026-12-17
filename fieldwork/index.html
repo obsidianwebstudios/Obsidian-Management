@@ -4373,21 +4373,39 @@ function v2Overview(){
 }
 
 /* ─────────────────────────── ADMIN: STAFF ─────────────────────────── */
-let v2stRange = 'all', v2stFind = '';
+let v2stRange = 'all', v2stFind = '', v2st30 = null, v2st30Loading = false;
+async function v2LoadSt30(){
+  if(v2st30Loading) return;
+  v2st30Loading = true;
+  const since = new Date(Date.now() - 30 * 86400000);
+  try{
+    const col = FB.collection(db, 'leads');
+    const [a, c] = await Promise.all([
+      FB.getDocs(FB.query(col, FB.where('addedAt', '>=', since))),
+      FB.getDocs(FB.query(col, FB.where('claimedAt', '>=', since)))
+    ]);
+    v2st30 = { at:Date.now(), added:a.docs.map(d => d.data()), claimed:c.docs.map(d => d.data()) };
+  }catch(e){ console.error('staff 30 days', e); v2st30 = { at:Date.now(), error:true }; }
+  v2st30Loading = false;
+  if(tab === 'people' && v2On()) v2Render();
+}
 const V2_RANGES = [['today', 'Today'], ['7', '7 days'], ['30', '30 days'], ['all', 'All time']];
 function v2Staff(){
   if(!pplCounts) loadPeopleCounts();
   const since = v2stRange === 'all' ? 0 : v2stRange === 'today' ? (() => { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); })() : Date.now() - Number(v2stRange) * 86400000;
   const inR = v => v2stRange === 'all' || ms(v) >= since;
   const ids = [...new Set(Object.keys(NAMES).concat(Object.keys(pplCounts || {}), people().map(r => r.id)))].filter(id => id.startsWith('FW') || id.startsWith('SL')).sort();
-  // All time comes from the server counts; shorter ranges from the leads on screen (newest 1,000).
+  // All time comes from the server counts. Today / 7 / 30 days come from every lead of the
+  // last 30 days, fetched straight from the database (not just the newest 1,000 on screen).
+  if(v2stRange !== 'all' && (!v2st30 || Date.now() - v2st30.at > 120000)) v2LoadSt30();
+  const addedSet = v2st30 && !v2st30.error ? v2st30.added : leads, claimedSet = v2st30 && !v2st30.error ? v2st30.claimed : leads;
   const stat = id => {
     if(v2stRange === 'all' && pplCounts && pplCounts[id]) return pplCounts[id];
     if(id.startsWith('FW')){
-      const m = leads.filter(l => l.addedByName === id && inR(l.addedAt));
+      const m = addedSet.filter(l => l.addedByName === id && inR(l.addedAt));
       return { id, added:m.length, pickedUp:m.filter(l => l.status !== 'new').length, soldFrom:m.filter(l => l.status === 'sold').length };
     }
-    const m = leads.filter(l => l.claimedByName === id && inR(l.claimedAt));
+    const m = claimedSet.filter(l => l.claimedByName === id && inR(l.claimedAt));
     return { id, claimed:m.length, holding:m.filter(l => l.status === 'claimed').length, sold:m.filter(l => l.status === 'sold').length };
   };
   const f = v2stFind.toLowerCase();
@@ -4448,6 +4466,8 @@ function v2Staff(){
       ${best ? `<span class="v2-chip">Best: ${esc(nameOf(best.id) || best.id)} · ${Math.round(best.sold / best.claimed * 100)}%</span>` : ''}</div>
   </div>
   ${!pplCounts && v2stRange === 'all' ? `<p class="v2-dim">Counting every lead… the numbers below fill in from the newest leads first.</p>` : ''}
+  ${v2stRange !== 'all' && !v2st30 ? `<p class="v2-dim">Counting every lead from the last 30 days…</p>` : ''}
+  ${v2stRange !== 'all' && v2st30 && v2st30.error ? `<p class="v2-dim">Couldn’t reach the database just now, so these come from the newest 1,000 leads. Try again in a minute.</p>` : ''}
   <div class="v2-g2e">
     <div class="v2-card"><div class="v2-cap">${v2ico('call')}<h3>Fieldwork</h3><small class="v2-dim">sent to the pile → sold</small></div>
       ${list(fw, ['added', 'pickedUp', 'soldFrom', 'Added', 'Picked up', 'Sold'], 'No fieldworkers yet.')}</div>
