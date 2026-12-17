@@ -1409,17 +1409,11 @@ function renderOverview(){
         : `<div class="ov-alert"><b>All clear</b><small class="ov-dim">Nothing needs you right now.</small></div>`}
       </div>
     </div>
-    <div class="ov-r2">
+    <div class="ov-r2" style="grid-template-columns:1fr">
       <div class="ov-card"><div class="ov-head">${ovIc('pin')}<h2>Leads by state</h2><a class="ov-pill sm" href="#/states">Open Ledger →</a></div>
         <div style="overflow-x:auto">${ready ? (rows ? `<table class="ov-t"><thead><tr><th style="width:30%">State</th><th class="r">Uploaded</th><th class="r">Handed out</th><th class="r">Waiting</th><th style="width:30%">Left</th></tr></thead>
           <tbody>${rows}</tbody><tfoot><tr><td>Total</td><td class="r">${k(sum.total)}</td><td class="r">${k(sum.out)}</td><td class="r">${k(sum.waiting)}</td><td>${sum.total ? Math.round(sum.waiting / sum.total * 100) : 0}% left</td></tr></tfoot></table>`
           : `<p class="ov-note">No states yet. Add one from the States page.</p>`) : `<p class="ov-note">Loading…</p>`}</div></div>
-      <div class="ov-card"><div class="ov-head">${ovIc('pie')}<h2>Call outcomes</h2><span class="ov-tag">All time</span></div>
-        ${donut}
-        <div class="ov-sep"></div>
-        <small class="ov-dim">Login hours · ${esc(month)} (only you see this)</small>
-        ${hours}
-      </div>
     </div>`;
   const later = $('ovLater'); if(later) later.onclick = () => { ovLater = true; renderOverview(); };
 }
