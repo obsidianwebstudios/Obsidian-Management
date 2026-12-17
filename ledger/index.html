@@ -928,6 +928,49 @@ body.split-on .wrap,body.prof-open .wrap,.wrap{max-width:none}
 /* logo spot removed for now (new logo coming) */
 .bar::before,.appbar::before{display:none !important}
 
+/* ── Glass hover on arrow boxes ── */
+.gx-card{position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease;will-change:transform}
+.gx-card.gx-on{transform:translateY(-6px) scale(1.035);z-index:6;box-shadow:0 26px 50px -18px rgba(20,20,20,.35)}
+.gx-card > :not(.gx):not(.gx-blobs){transition:filter .35s ease,opacity .35s ease}
+.gx-card.gx-on > :not(.gx):not(.gx-blobs){filter:blur(7px);opacity:.55}
+.gx-blobs{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s ease;z-index:1}
+.gx-blobs i{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#C9CDB5 0,#9A9F85 45%,#6F7460 100%)}
+.gx-blobs i:nth-child(1){width:170px;height:170px;top:-40px;right:-30px}
+.gx-blobs i:nth-child(2){width:110px;height:110px;top:70px;left:30%;opacity:.9}
+.gx-blobs i:nth-child(3){width:80px;height:80px;top:10px;left:-14px;opacity:.75}
+.gx-card.gx-on .gx-blobs{opacity:1}
+.gx{position:absolute;inset:8px;z-index:2;border-radius:calc(var(--gx-r,26px) - 6px);display:flex;flex-direction:column;gap:10px;padding:16px 16px 0;
+  background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+  opacity:0;transform:translateY(18px);pointer-events:none;transition:opacity .3s ease,transform .35s cubic-bezier(.2,.8,.2,1);font-family:'Inter Tight',system-ui,sans-serif;color:#151515}
+.gx-card.gx-on .gx{opacity:1;transform:none;pointer-events:auto}
+.gx-card.gx-now,.gx-card.gx-now .gx,.gx-card.gx-now > *{transition:none !important}
+.gx-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.gx-top b{display:block;font-size:15px;font-weight:500;letter-spacing:-.01em}
+.gx-top small{display:block;font-size:11.5px;opacity:.6;margin-top:2px}
+.gx-go{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.gx-go svg{width:16px;height:16px;stroke:#151515;fill:none;stroke-width:2}
+.gx-tiles{flex:1;display:flex;align-items:flex-end;gap:8px;min-height:0}
+.gx-t{flex:1;min-height:64px;border-radius:20px 20px 0 0;background:rgba(255,255,255,.55);padding:12px 12px 0;display:flex;flex-direction:column;
+  animation:gxUp .5s cubic-bezier(.2,.8,.2,1) both}
+.gx-t:nth-child(2){animation-delay:.05s}.gx-t:nth-child(3){animation-delay:.1s}.gx-t:nth-child(4){animation-delay:.15s}
+.gx-t strong{font-size:22px;font-weight:400;letter-spacing:-.02em;line-height:1}
+.gx-t span{font-size:11px;opacity:.65;margin-top:4px;line-height:1.2}
+.gx-t.hi{background:#818576;color:#fff}
+.gx-t.hi span{opacity:.85}
+@keyframes gxUp{from{transform:translateY(40%);opacity:0}to{transform:none;opacity:1}}
+.gx-act{margin:0 0 12px;border:0;border-radius:999px;background:#151515;color:#fff;font:500 13px 'Inter Tight',system-ui,sans-serif;padding:11px;cursor:pointer}
+.gx-card:has(.gx-act) .gx-t{border-radius:20px}
+.gx-card:has(.gx-act) .gx-tiles{align-items:stretch}
+.gx-card:has(.gx-act) .gx-t{height:auto !important}
+/* dark boxes */
+.gx-card.dark .gx,.gx-card.ov-dark .gx{background:rgba(28,28,28,.45);border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);color:#fff}
+.gx-card.dark .gx-t,.gx-card.ov-dark .gx-t{background:rgba(255,255,255,.1)}
+.gx-card.dark .gx-t.hi,.gx-card.ov-dark .gx-t.hi{background:#DFE1D3;color:#151515}
+.gx-card.dark .gx-act,.gx-card.ov-dark .gx-act{background:#fff;color:#151515}
+.gx-card.dark .gx-blobs i,.gx-card.ov-dark .gx-blobs i{background:radial-gradient(circle at 35% 30%,#B9BDA5 0,#818576 50%,#4A4D40 100%)}
+@media (prefers-reduced-motion:reduce){.gx-card,.gx,.gx-t{transition:none !important;animation:none !important}.gx-card.gx-on{transform:none}}
+
 </style>
 </head>
 <body>
@@ -2968,6 +3011,94 @@ paintGrave = function(){
   const total = Number(String($('gCount').textContent).replace(/\D/g, '')) || rows.length;
   $('gHeroBars').innerHTML = `<div class="v2-bars"><span style="--p:${total ? Math.round(g.picked.size / total * 100) : 0}%"></span><i>${g.picked.size} selected</i></div>`;
   $('gAll').textContent = rows.length && rows.every(b => g.picked.has(b.id)) ? 'Clear selection' : 'Select all shown';
+};
+
+/* ─────────────── GLASS HOVER ───────────────
+   Every box with an arrow in its corner grows a little on hover, and a frosted-glass
+   panel slides over it with a few extra numbers. The arrow still opens the page.
+   On a phone the first tap opens the glass and a second tap on the arrow opens the page.
+   Each app sets window.glassTiles(arrowButton) → [[value, label], …] or null. */
+(function(){
+  const touch = matchMedia('(hover: none)').matches;
+  let hotKey = null;
+  const keyOf = card => { const c = card.querySelector('.v2-cap2 small, .v2-cap2 h3, .ov-cap small'); return c ? c.textContent.trim() : ''; };
+  const esc2 = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+
+  function build(card){
+    const go = card.querySelector(':scope > .v2-cap2 .v2-go, :scope > .ov-cap .ov-go');
+    if(!go || typeof window.glassTiles !== 'function') return;
+    let tiles = null;
+    try { tiles = window.glassTiles(go); } catch(e){ tiles = null; }
+    const old = card.querySelector(':scope > .gx');
+    const sig = tiles ? JSON.stringify(tiles) : '';
+    if(old && old.dataset.sig === sig) return;
+    if(old){ old.remove(); card.querySelector(':scope > .gx-blobs')?.remove(); }
+    if(!tiles || !tiles.length) return;
+    const nums = tiles.map(t => parseFloat(String(t[0]).replace(/[^0-9.]/g, '')) || 0);
+    const mx = Math.max(1, ...nums), top = nums.indexOf(Math.max(...nums));
+    const act = card.querySelector(':scope > .v2-btn');
+    const sub = tiles.sub || 'Tap the arrow for the full list';
+    card.classList.add('gx-card');
+    card.insertAdjacentHTML('beforeend', `<span class="gx-blobs" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div class="gx" data-sig="${esc2(sig)}" aria-hidden="true">
+        <div class="gx-top"><div><b>${esc2(keyOf(card))}</b><small>${esc2(sub)}</small></div><span class="gx-go">${go.innerHTML}</span></div>
+        <div class="gx-tiles">${tiles.map((t, i) => `<div class="gx-t ${i === top && nums[i] ? 'hi' : ''}" style="height:${Math.round(46 + 54 * nums[i] / mx)}%">
+          <strong>${esc2(t[0])}</strong><span>${esc2(t[1])}</span></div>`).join('')}</div>
+        ${act ? `<button class="gx-act" type="button">${esc2(act.textContent.trim())}</button>` : ''}
+      </div>`);
+    const g = card.querySelector(':scope > .gx');
+    if(act) g.querySelector('.gx-act').onclick = e => { e.stopPropagation(); act.click(); };
+    g.querySelector('.gx-go').onclick = e => { e.stopPropagation(); go.click(); };
+    if(keyOf(card) === hotKey && (touch || card.matches(':hover'))) card.classList.add('gx-on', 'gx-now');
+  }
+
+  function scan(){ document.querySelectorAll('.v2-card, .ov-card').forEach(c => { if(c.querySelector(':scope > .v2-cap2 .v2-go, :scope > .ov-cap .ov-go')) build(c); }); }
+  let t = 0;
+  new MutationObserver(m => {
+    if(m.every(r => r.target.closest && r.target.closest('.gx'))) return;
+    clearTimeout(t); t = setTimeout(scan, 30);
+  }).observe(document.body, { childList:true, subtree:true });
+  addEventListener('load', scan);
+
+  const open = c => { document.querySelectorAll('.gx-on').forEach(o => { if(o !== c) o.classList.remove('gx-on', 'gx-now'); }); c.classList.add('gx-on'); hotKey = keyOf(c); };
+  const shut = c => { c.classList.remove('gx-on', 'gx-now'); if(hotKey === keyOf(c)) hotKey = null; };
+  if(!touch){
+    document.addEventListener('mouseover', e => { const c = e.target.closest && e.target.closest('.gx-card'); if(c && !c.classList.contains('gx-on')) open(c); });
+    document.addEventListener('mouseout', e => { const c = e.target.closest && e.target.closest('.gx-card'); if(c && !c.contains(e.relatedTarget)) shut(c); });
+  }else{
+    document.addEventListener('click', e => {
+      const c = e.target.closest && e.target.closest('.gx-card');
+      document.querySelectorAll('.gx-on').forEach(o => { if(o !== c) shut(o); });
+      if(!c || c.classList.contains('gx-on')) return;
+      if(e.target.closest('.v2-go, .v2-cap2, .ov-go, .ov-cap')){ e.preventDefault(); e.stopPropagation(); open(c); }
+      else if(!e.target.closest('button, a, input, select')) open(c);
+    }, true);
+  }
+})();
+
+/* Extra numbers for the Ledger's arrow boxes (glass hover). */
+window.glassTiles = function(go){
+  const card = go.closest('.v2-card, .ov-card');
+  const cap = ((card && card.querySelector('.v2-cap2 small, .v2-cap2 h3, .ov-cap small')) || {}).textContent || '';
+  const k = v => (v === null || v === undefined) ? '–' : Number(v).toLocaleString();
+  const t = (rows, sub) => { rows.sub = sub; return rows; };
+  const c = typeof ovCounts !== 'undefined' && ovCounts && !ovCounts.error ? ovCounts : null;
+  const sum = states.reduce((a, s) => { const n = lineNums(s); a.total += n.total; a.out += n.out; a.waiting += n.waiting; return a; }, { total:0, out:0, waiting:0 });
+  switch(cap.trim()){
+    case 'Fieldworkers active today': {
+      const all = Object.keys(NAMES).filter(x => x.startsWith('FW')).length;
+      const on = typeof ovToday !== 'undefined' && ovToday ? [...ovToday].filter(x => x.startsWith('FW')).length : null;
+      const wk = typeof ovWeek !== 'undefined' && Array.isArray(ovWeek) ? ovWeek.length : null;
+      return t([[k(on), 'signed in today'], [on === null ? '–' : k(Math.max(all, on) - on), 'not in yet'], [k(wk), 'sent this week']], 'Fieldwork today');
+    }
+    case 'Waiting in Second Leg':
+      return c ? t([[k(c.claimed), 'being called'], [k(c.callBack), 'call backs'], [k(c.sold), 'sold']], 'Where Second Leg leads are now') : null;
+    case 'Dead leads back from fieldwork': {
+      const b = typeof board !== 'undefined' && board && board.counts ? board.counts : {};
+      return t([[k(b.dead), 'dead with staff'], [k(b.queue), 'fresh left'], [k(b.batch), 'handed out']], board && board.sid ? 'This state right now' : 'Ledger right now');
+    }
+  }
+  return t([[k(sum.total), 'businesses'], [k(sum.out), 'handed out'], [k(sum.waiting), 'left']], 'Ledger right now');
 };
 </script>
 </body>
