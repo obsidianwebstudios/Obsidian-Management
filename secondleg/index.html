@@ -4781,7 +4781,7 @@ function v2Overview(){
 
   return `
   <div class="v2-head">
-    <div><h1 class="v2-h1">Overview</h1><p class="v2-sub">Ledger and Relay, at a glance · ${esc(date)}</p></div>
+    <div><h1 class="v2-h1" style="margin-top:26px">Overview</h1></div>
     <div class="v2-acts"><label class="v2-search">${v2svg('search')}<input id="v2Find" placeholder="Search businesses, phone…" value="${esc(term)}"></label>
       <select id="v2Range" class="v2-sel pill"><option value="month" ${v2ocRange === 'month' ? 'selected' : ''}>This month</option><option value="week" ${v2ocRange === 'week' ? 'selected' : ''}>This week</option><option value="all" ${v2ocRange === 'all' ? 'selected' : ''}>All time</option></select>
       <a class="v2-btn dk" href="../ledger/#/states">Upload batch</a></div>
