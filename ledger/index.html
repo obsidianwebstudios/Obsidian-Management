@@ -939,6 +939,9 @@ body.f-role #rFind{display:none !important}
 .ob-logo svg{height:27px;width:auto;display:block}
 @media (max-width:760px){.ob-logo{display:none}}
 
+/* logo sits further left, over the side-button column; the menu buttons stay where they were */
+@media (min-width:761px){.ob-logo{margin-left:-66px;margin-right:100px;position:relative;z-index:5}}
+
 /* ── Glass hover on arrow boxes ── */
 .gx-card{position:relative;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease}
 .gx-card.gx-on{transform:translateY(-10px) scale(1.15);z-index:6;box-shadow:0 34px 60px -20px rgba(20,20,20,.4)}
