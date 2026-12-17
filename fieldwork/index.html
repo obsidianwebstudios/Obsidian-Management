@@ -4561,8 +4561,8 @@ function v2Pool(){
 
   return `
   <div class="v2-head">
-    <div><h1 class="v2-h1">${v2k(pool().length)} warm lead${pool().length === 1 ? '' : 's'} <span class="v2-soft">waiting</span></h1>
-      <p class="v2-sub">Second Leg · claim from the pool, close in your pipeline</p></div>
+    <div><h1 class="v2-h1" style="margin-top:26px">${v2k(pool().length)} warm lead${pool().length === 1 ? '' : 's'} <span class="v2-soft">waiting</span></h1>
+      </div>
     <div class="v2-acts"><select id="v2PState" class="v2-sel pill"><option value="">All states</option>${statesHere.map(id => `<option value="${esc(id)}" ${id === v2PoolState ? 'selected' : ''}>${esc(prettyId(id))}</option>`).join('')}</select></div>
   </div>
   <div class="v2-g3">
