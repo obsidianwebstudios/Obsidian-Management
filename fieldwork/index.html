@@ -5484,12 +5484,22 @@ const ANA_SIDE = [
   ['stale', 'Needs a look', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', () => stale().length],
   ['access', 'States', '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>', null],
 ];
+let anaOrig = null;
+// Staff (or anyone who isn't the admin) must never keep the admin side buttons or spacing:
+// e.g. the admin signs out and Mariyah signs in on the same tab without a reload.
+function anaClear(){
+  const side = $('anaSide'); if(side) side.remove();
+  const nav = $('anaNav'); if(nav){ nav.className = 'ana-nav hidden'; nav.innerHTML = ''; }
+  if(document.body.classList.contains('ana-admin')) document.body.classList.remove('ana-admin');
+  if(anaOrig){ $('rHome').onclick = anaOrig.home; $('rFind').onclick = anaOrig.find; anaOrig = null; }
+  ['rHome', 'rFind', 'rOut'].forEach(id => { const b = $(id); if(b) delete b.dataset.label; });
+}
 const anaIsAna = () => ANA_TABS.some(t => t[0] === tab);
 function anaGo(t){ if(document.body.classList.contains('prof-open')) closeProfile(); tab = t; v2SaveTab && v2SaveTab(); draw(); window.scrollTo({ top:0, behavior:'smooth' }); }
 const anaOldTabs = drawTabs;
 drawTabs = function(){
   anaOldTabs();
-  if(!me || me.role !== 'admin') return;
+  if(!me || me.role !== 'admin'){ anaClear(); return; }
   anaRail(); anaPills();
   if(matchMedia('(max-width:760px)').matches) return; // phones have no side rail: keep every tab on top
   const ic = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -5502,7 +5512,9 @@ addEventListener('resize', () => { const n = matchMedia('(max-width:760px)').mat
 function anaRail(){
   const rail = $('rail'); if(!rail) return;
   if(!document.body.classList.contains('ana-admin')) document.body.classList.add('ana-admin');
+  if(!me || me.role !== 'admin'){ anaClear(); return; }
   if(!$('anaSide')){
+    if(!anaOrig) anaOrig = { home:$('rHome').onclick, find:$('rFind').onclick };
     $('rHome').insertAdjacentHTML('afterend', `<span id="anaSide" class="ana-side"></span>`);
     $('rHome').onclick = () => anaGo('overview');
     $('rFind').onclick = () => { const f = [...document.querySelectorAll('.v2-search input, #findInput')].find(x => x.offsetParent); if(f) f.focus(); };
@@ -5517,6 +5529,7 @@ function anaRail(){
   $('anaSide').querySelectorAll('[data-s]').forEach(b => b.onclick = () => anaGo(b.dataset.s));
 }
 function anaPills(){
+  if(!me || me.role !== 'admin'){ anaClear(); return; }
   let el = $('anaNav');
   if(!el){ document.querySelector('main.wrap').insertAdjacentHTML('afterbegin', '<div id="anaNav" class="ana-nav hidden"></div>'); el = $('anaNav'); }
   const on = me && me.role === 'admin' && anaIsAna() && !document.body.classList.contains('prof-open');
@@ -5529,9 +5542,9 @@ function anaPills(){
   el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => anaGo(b.dataset.a));
 }
 const anaOldSync = railSync;
-railSync = function(){ anaOldSync(); if(me && me.role === 'admin' && $('anaSide')){ anaRail(); anaPills(); } };
+railSync = function(){ anaOldSync(); if(me && me.role === 'admin'){ if($('anaSide')){ anaRail(); anaPills(); } } else anaClear(); };
 let anaProf = null;
-new MutationObserver(() => { const p = document.body.classList.contains('prof-open') + '|' + document.body.classList.contains('v2-adm'); if(p === anaProf) return; anaProf = p; if(me && me.role === 'admin' && $('anaSide')){ anaRail(); anaPills(); } }).observe(document.body, { attributes:true, attributeFilter:['class'] });
+new MutationObserver(() => { const p = document.body.classList.contains('prof-open') + '|' + document.body.classList.contains('v2-adm'); if(p === anaProf) return; anaProf = p; if(me && me.role === 'admin'){ if($('anaSide')){ anaRail(); anaPills(); } } else if($('anaSide') || document.body.classList.contains('ana-admin')) anaClear(); }).observe(document.body, { attributes:true, attributeFilter:['class'] });
 
 setInterval(() => { if(me){ paintChip(); } }, 60000);
 </script>
