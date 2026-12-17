@@ -1369,6 +1369,12 @@ body.f-role #rFind{display:none !important}
 h1.ovt{margin-top:10px !important;font-size:52px !important}
 @media (max-width:760px){h1.ovt{font-size:38px !important;margin-top:6px !important}}
 
+/* soft blue sky background, like the Bdentist example */
+html{background:#EEF0F3}
+body{background:linear-gradient(180deg,#A9B8CC 0,#C3CEDB 260px,#DCE2EA 560px,#EAEDF1 900px,#EEF0F3 100%) fixed !important}
+.bar,.appbar{background:rgba(176,190,208,.28) !important;-webkit-backdrop-filter:blur(18px) saturate(1.2) !important;backdrop-filter:blur(18px) saturate(1.2) !important}
+@media (max-width:760px){.bar,.appbar{background:rgba(183,196,213,.94) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}}
+
 /* ── Glass hover on arrow boxes ── */
 .gx-card{position:relative;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease}
 .gx-card.gx-on{transform:translateY(-10px) scale(1.15);z-index:6;box-shadow:0 34px 60px -20px rgba(20,20,20,.4)}
