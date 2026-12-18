@@ -3306,10 +3306,11 @@ function tbPaintMe(){
   const c = TB.cfg, el = document.getElementById('tbMePop'), on = c.onSince;
   el.innerHTML = `<div class="tb-who"><span class="tb-me sm">${tbEsc(c.initials())}</span><span><b>${tbEsc(c.name())}</b><small>${tbEsc(c.id)}</small></span></div>
     ${c.profile ? `<button type="button" class="tb-mi" data-m="p">${tbSvg('user')}My profile</button>` : ''}
+    ${(c.more ? c.more() : []).map((x, i) => `<button type="button" class="tb-mi tb-more" data-m="m${i}">${tbSvg('go')}${tbEsc(x.label)}${x.n ? `<b class="tb-mn">${x.n}</b>` : ''}</button>`).join('')}
     ${c.extra ? `<button type="button" class="tb-mi" data-m="x">${tbSvg('go')}${tbEsc(c.extra.label)}</button>` : ''}
     <div class="tb-mi tb-static">${tbSvg('clock')}<span>Hours today<small>On since ${tbClock(on)} · ${tbDur(on)}</small></span></div>
     <button type="button" class="tb-mi out" data-m="o">${tbSvg('out')}Sign out</button>`;
-  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { tbClose(); const m = b.dataset.m; if(m === 'p') c.profile(); else if(m === 'x') c.extra.go(); else c.signOut(); });
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { tbClose(); const m = b.dataset.m; if(m === 'p') c.profile(); else if(m === 'x') c.extra.go(); else if(m[0] === 'm') c.more()[+m.slice(1)].go(); else c.signOut(); });
 }
 function tbPaint(){
   const c = TB.cfg; if(!c || !document.getElementById('tbBar')) return;

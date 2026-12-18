@@ -1533,6 +1533,11 @@ body.fw-side #rHome.fw-on{background:#151515;border-color:#151515;color:#829EBB}
 }
 body.ana-admin #rHome.on{background:#F5F5F6;border-color:#fff;color:#151515}
 body.ana-admin #rHome.ana-home{background:#151515;border-color:#151515;color:#829EBB}
+@media (max-width:760px){
+  body.ana-admin .bar .tab{padding:0 7px;gap:5px;font-size:12.5px}
+  body.ana-admin .bar .tab::before{display:none}
+}
+.tb-mn{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#2F6BFF;color:#fff;font:600 11px/20px 'Inter Tight',system-ui,sans-serif;text-align:center;box-sizing:border-box}
 
 /* ── Support: headset button, message box, admin page ── */
 .rail .sup-rail{width:46px;height:46px;border-radius:50%;border:1px solid #fff;background:#F5F5F6;display:flex;align-items:center;justify-content:center;color:#151515;flex:none;cursor:pointer;padding:0;margin-bottom:12px}
@@ -5486,10 +5491,11 @@ function tbPaintMe(){
   const c = TB.cfg, el = document.getElementById('tbMePop'), on = c.onSince;
   el.innerHTML = `<div class="tb-who"><span class="tb-me sm">${tbEsc(c.initials())}</span><span><b>${tbEsc(c.name())}</b><small>${tbEsc(c.id)}</small></span></div>
     ${c.profile ? `<button type="button" class="tb-mi" data-m="p">${tbSvg('user')}My profile</button>` : ''}
+    ${(c.more ? c.more() : []).map((x, i) => `<button type="button" class="tb-mi tb-more" data-m="m${i}">${tbSvg('go')}${tbEsc(x.label)}${x.n ? `<b class="tb-mn">${x.n}</b>` : ''}</button>`).join('')}
     ${c.extra ? `<button type="button" class="tb-mi" data-m="x">${tbSvg('go')}${tbEsc(c.extra.label)}</button>` : ''}
     <div class="tb-mi tb-static">${tbSvg('clock')}<span>Hours today<small>On since ${tbClock(on)} · ${tbDur(on)}</small></span></div>
     <button type="button" class="tb-mi out" data-m="o">${tbSvg('out')}Sign out</button>`;
-  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { tbClose(); const m = b.dataset.m; if(m === 'p') c.profile(); else if(m === 'x') c.extra.go(); else c.signOut(); });
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { tbClose(); const m = b.dataset.m; if(m === 'p') c.profile(); else if(m === 'x') c.extra.go(); else if(m[0] === 'm') c.more()[+m.slice(1)].go(); else c.signOut(); });
 }
 function tbPaint(){
   const c = TB.cfg; if(!c || !document.getElementById('tbBar')) return;
@@ -5562,6 +5568,11 @@ function tbRelaySetup(){
     alerts: tbRelayAlerts,
     profile: me.role === 'admin' ? null : () => openProfile(false),
     extra: me.role === 'admin' ? { label:'Open the Ledger', go:() => { location.href = '../ledger/'; } } : { label:'Help & bugs', go:() => supOpen() },
+    // phones (no side buttons): the admin's other pages live in this menu
+    more: () => (me.role === 'admin' && matchMedia('(max-width:760px)').matches) ? [
+      { label:'States', go:() => anaGo('access') },
+      { label:'Support', n:(typeof supOpenCount === 'function' ? supOpenCount() : 0), go:() => anaGo('support') },
+    ] : [],
     signOut: () => { const b = $('leave') || $('rOut'); if(b) b.click(); }
   });
   tbLoadOnline();
@@ -5599,7 +5610,14 @@ drawTabs = function(){
   anaOldTabs();
   if(!me || me.role !== 'admin'){ anaClear(); return; }
   anaRail(); anaPills();
-  if(matchMedia('(max-width:760px)').matches) return; // phones have no side rail: keep every tab on top
+  if(matchMedia('(max-width:760px)').matches){
+    // phones: 4 buttons that fit the bottom bar; States, Support and the Ledger are in the photo menu
+    const cnt = { board: leads.length, stale: stale().length };
+    $('tabs').innerHTML = [['overview', 'Dashboard'], [anaIsAna() ? tab : 'people', 'Analytics', anaIsAna()], ['board', 'Everything'], ['stale', 'Needs a look']]
+      .map(([t, l, on]) => `<button class="tab ${(on || tab === t) ? 'on' : ''}" data-a="${t}">${l}${cnt[t] ? `<b>${cnt[t] > 99 ? '99+' : cnt[t]}</b>` : ''}</button>`).join('');
+    $('tabs').querySelectorAll('[data-a]').forEach(b => b.onclick = () => anaGo(b.dataset.a));
+    return;
+  }
   const ic = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   $('tabs').innerHTML = `<button class="tab ${tab === 'overview' ? 'on' : ''}" data-t="overview" data-a="overview">${ic('<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>')}Dashboard</button>`
     + `<button class="tab ${anaIsAna() ? 'on' : ''}" data-t="outcomes" data-a="${anaIsAna() ? tab : 'people'}">${ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}Analytics</button>`;
